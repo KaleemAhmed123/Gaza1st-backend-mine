@@ -434,6 +434,17 @@ $siteContentItems = @(
 )
 Set-Folder "17 Site Content (CMS)" $siteContentItems
 
+$bloggerItems = @(
+  New-Request "Admin Toggle Blogger Access" "PATCH" "{{baseUrl}}/api/admin/volunteers/{{volunteerId}}/assignment" "Master Admin (any volunteer) or Regional Admin (volunteers in their own region only): enable/disable blogger access. Does not change volunteerStatus or roles. Audit-logged." "{{adminCookies}}" "{`n  `"bloggerEnabled`": true`n}"
+  New-Request "Blogger List My Posts" "GET" "{{baseUrl}}/api/blogger/announcements" "Blogger (approved volunteer with isBlogger): lists only their own scholarships and processes." "{{volunteerCookies}}"
+  New-Request "Blogger Create Scholarship" "POST" "{{baseUrl}}/api/blogger/announcements" "Blogger: category must be scholarships or university_process. Always saved public (isPublic=true, regionId=null). Scholarships need at least one degree level and subject." "{{volunteerCookies}}" "{`n  `"title`": `"Example Scholarship`",`n  `"body`": `"<p>Scholarship details.</p>`",`n  `"category`": `"scholarships`",`n  `"isPublished`": true,`n  `"degreeLevels`": [`"masters`", `"phd`"],`n  `"subjects`": [`"computer_science`", `"engineering`"],`n  `"fundingType`": `"fully_funded`",`n  `"scholarshipStatus`": `"open`"`n}"
+  New-Request "Blogger Create Process" "POST" "{{baseUrl}}/api/blogger/announcements" "Blogger: create a university process." "{{volunteerCookies}}" "{`n  `"title`": `"Example Admission Process`",`n  `"body`": `"<p>Step-by-step guide.</p>`",`n  `"category`": `"university_process`",`n  `"isPublished`": true`n}"
+  New-Request "Blogger Update Own Post" "PATCH" "{{baseUrl}}/api/blogger/announcements/{{announcementId}}" "Blogger: own posts only (403 for others' posts). Master Admin edits any post via /api/admin/announcements." "{{volunteerCookies}}" "{`n  `"title`": `"Updated title`"`n}"
+  New-Request "Blogger Delete Own Post" "DELETE" "{{baseUrl}}/api/blogger/announcements/{{announcementId}}" "Blogger: own posts only." "{{volunteerCookies}}"
+  New-Request "Public Scholarships By Degree" "GET" "{{baseUrl}}/api/announcements/public?category=scholarships&degreeLevel=masters" "Public: matches scholarships whose degreeLevels contain the value (same for subject). Responses carry no author data." $null
+)
+Set-Folder "18 Blogger Publishing" $bloggerItems
+
 $studentGridItems = @(
   New-Request "List All Students (Master Admin)" "GET" "{{baseUrl}}/api/admin/students" "Master Admin: list all registered students with profile, offer summary, and aggregate counts." "{{adminCookies}}"
   New-Request "Search Students (Master Admin)" "GET" "{{baseUrl}}/api/admin/students?search=student" "Master Admin: search by name, email, phone, or English profile name." "{{adminCookies}}"
@@ -651,6 +662,7 @@ $folderOrder = @(
   "15 Admin Audit Logs",
   "16 Dashboards",
   "17 Site Content (CMS)",
+  "18 Blogger Publishing",
   "99 Negative / Security Tests"
 )
 

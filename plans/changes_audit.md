@@ -947,3 +947,44 @@ before/after via live requests (see Verification below).
 - Removed `require_admin_approval_tags` from the public config keys. The legacy "Support Query Tags" list (`query_category`) and its approval checkbox were read only by their own settings card; query routing uses `query_type`. Existing stored rows are left untouched; `scripts/backfill-query-types.ts` is kept as the historical migration.
 - `documentation/api.md` and `documentation/database-schema.md`: `query_category` replaced with `query_type`.
 - Frontend (`Gaza40Plus`): the two catch-all settings tabs were replaced by single-purpose tabs with the same behaviour and API calls: Query Types, Announcement Categories, Limits & Chat, Legal Documents. Deleted `SystemConfigsTab.tsx` and `MiscConfigsTab.tsx`. Each tab has its own load and Save, and Save is disabled until something changed (list tabs).
+
+## 2026-11-29 - Blogger access for volunteers; multi-select degree/subject; PRD labels removed
+
+Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
+
+### Data model
+- `Announcement.degreeLevel` / `subject` (string) replaced by `degreeLevels` / `subjects` (`String[]`, default `[]`); indexes moved to the array fields.
+- `VolunteerProfile.isBlogger Boolean @default(false)`: capability flag, not a role (no change to `RoleCode`/`roles[]` or the JWT).
+- One-off script `scripts/migrate-scholarship-multiselect.ts` (idempotent, raw Mongo): copies the legacy string into a one-element array, unsets the legacy field, defaults missing arrays to `[]`. **Run once per environment before deploying this backend**, then `prisma db push`. Done on the dev DB (2 scholarships migrated).
+
+### API
+- New mount `/api/blogger/announcements` (`bloggerAnnouncementRouter`) reusing the admin announcement handlers, gated by new `requireActiveBlogger` (DB-backed: active, non-deleted mentor, approved volunteer, `isBlogger`).
+- `announcement.service.ts`: non-admin callers (bloggers) are limited to their own posts (list/get filter by `createdByUserId`; edit/delete/guide keep using `ensureAuthorOrAdmin`), to categories `scholarships`/`university_process`, and are forced `isPublic=true`, `regionId=null`. Master admin keeps full CRUD; regional admins still cannot edit others' posts.
+- Scholarships require at least one degree level and one subject (create and update).
+- Public filter `degreeLevel` / `subject` now matches when the array contains the value.
+- Privacy: `createdBy` (id, name, email) removed from every announcement response; the frontend never read it. `createdByUserId` is also omitted from the public and logged-in reader endpoints (kept on management endpoints, which need it for ownership).
+- `PATCH /api/admin/volunteers/:id/assignment` accepts `bloggerEnabled`. Master admin: any volunteer. Regional admin: only volunteers whose `preferredRegionId` is their region (unassigned and other regions -> 403). Never changes `volunteerStatus`/roles. Audit-logged via the existing `volunteer_assignment_updated` entry.
+- `isBlogger` returned by `GET /api/auth/me` and `GET /api/admin/volunteers/:id`.
+- Postman: new folder `18 Blogger Publishing` via `scripts/update-postman-collection.ps1`.
+
+### Behaviour decisions (product owner, 2026-11-29)
+- Blogger access off: posts stay published; only master admin can edit/delete them. Turning it back on restores the volunteer's control of their own posts.
+- "Select all" stores the explicit list of options existing at that moment.
+- Notifications unchanged.
+
+### Frontend (`Gaza40Plus`, same branch name)
+- `SearchableSelect` gained a `multiple` mode (checkboxes, Select all / Clear all, summary label); single mode unchanged.
+- Admin announcements page body moved to `components/shared/AnnouncementsManager.tsx` with `mode: 'admin' | 'blogger'`; new route `/mentor/publishing`; mentor sidebar item "Scholarships & Processes" only when `isBlogger`.
+- Admin and regional volunteer profile pages (previously two near-identical copies) now share `components/shared/VolunteerProfileView.tsx`, which adds the "Publishing Access (Blogger)" switch and a BLOGGER chip.
+- "PRD" references removed from the admin announcement form labels and from code comments in the touched files.
+- Public scholarship list/detail show and filter multiple degrees/subjects.
+
+### Verification
+- `pnpm lint` (backend tsc) clean; frontend `tsc --noEmit` clean, `pnpm build` succeeds, eslint error count on touched files equal to `main` (all pre-existing).
+- API smoke test, 36/36 passing: toggle permissions (master, regional own/other region), toggle keeps approval, audit entry, blogger create/edit/delete own, category and degree validation, cross-blogger isolation (list/get/edit/delete), admin edits blogger posts, regional admin cannot, public filters on arrays, no author data on public/reader endpoints, toggle off/on behaviour, admin regression.
+- UI walkthrough (headless Chrome), 9/9 checks + 14 screenshots.
+- Test data left on the dev DB: volunteers `blogger.a.test@example.com`, `blogger.b.test@example.com` (password `Blogger@12345`), regional admin `ra.egypt.test@example.com` (`Regional@12345`, Egypt), one scholarship + one process by Blogger A. Their emails were marked verified directly in the dev DB so they could pass the email-verification gate.
+
+### Known pre-existing issues seen (not changed)
+- Volunteer profile "Regional Assignment" reads `regionalAdminProfile.region`, so volunteers always show "Global / Unassigned" even when assigned (e.g. Egypt).
+- Volunteer profile "Assigned Students" links to `/regional-admin/students/:id`, which has no page (regional view only).

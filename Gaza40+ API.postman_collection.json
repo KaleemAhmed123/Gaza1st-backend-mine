@@ -5231,6 +5231,273 @@
                               ]
                  },
                  {
+                     "name":  "18 Blogger Publishing",
+                     "item":  [
+                                  {
+                                      "name":  "Admin Toggle Blogger Access",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "value":  "{{adminCookies}}",
+                                                                         "disabled":  false
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "disabled":  false
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/admin/volunteers/{{volunteerId}}/assignment",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "admin",
+                                                                               "volunteers",
+                                                                               "{{volunteerId}}",
+                                                                               "assignment"
+                                                                           ]
+                                                              },
+                                                      "description":  "Master Admin (any volunteer) or Regional Admin (volunteers in their own region only): enable/disable blogger access. Does not change volunteerStatus or roles. Audit-logged.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"bloggerEnabled\": true\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Blogger List My Posts",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "value":  "{{volunteerCookies}}",
+                                                                         "disabled":  false
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/blogger/announcements",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "blogger",
+                                                                               "announcements"
+                                                                           ]
+                                                              },
+                                                      "description":  "Blogger (approved volunteer with isBlogger): lists only their own scholarships and processes."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Blogger Create Scholarship",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "value":  "{{volunteerCookies}}",
+                                                                         "disabled":  false
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "disabled":  false
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/blogger/announcements",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "blogger",
+                                                                               "announcements"
+                                                                           ]
+                                                              },
+                                                      "description":  "Blogger: category must be scholarships or university_process. Always saved public (isPublic=true, regionId=null). Scholarships need at least one degree level and subject.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"title\": \"Example Scholarship\",\n  \"body\": \"\u003cp\u003eScholarship details.\u003c/p\u003e\",\n  \"category\": \"scholarships\",\n  \"isPublished\": true,\n  \"degreeLevels\": [\"masters\", \"phd\"],\n  \"subjects\": [\"computer_science\", \"engineering\"],\n  \"fundingType\": \"fully_funded\",\n  \"scholarshipStatus\": \"open\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Blogger Create Process",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "value":  "{{volunteerCookies}}",
+                                                                         "disabled":  false
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "disabled":  false
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/blogger/announcements",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "blogger",
+                                                                               "announcements"
+                                                                           ]
+                                                              },
+                                                      "description":  "Blogger: create a university process.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"title\": \"Example Admission Process\",\n  \"body\": \"\u003cp\u003eStep-by-step guide.\u003c/p\u003e\",\n  \"category\": \"university_process\",\n  \"isPublished\": true\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Blogger Update Own Post",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "value":  "{{volunteerCookies}}",
+                                                                         "disabled":  false
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json",
+                                                                         "disabled":  false
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/blogger/announcements/{{announcementId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "blogger",
+                                                                               "announcements",
+                                                                               "{{announcementId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Blogger: own posts only (403 for others\u0027 posts). Master Admin edits any post via /api/admin/announcements.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"title\": \"Updated title\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Blogger Delete Own Post",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Cookie",
+                                                                         "value":  "{{volunteerCookies}}",
+                                                                         "disabled":  false
+                                                                     }
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/blogger/announcements/{{announcementId}}",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "blogger",
+                                                                               "announcements",
+                                                                               "{{announcementId}}"
+                                                                           ]
+                                                              },
+                                                      "description":  "Blogger: own posts only."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  },
+                                  {
+                                      "name":  "Public Scholarships By Degree",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  {
+                                                                  "raw":  "{{baseUrl}}/api/announcements/public?category=scholarships\u0026degreeLevel=masters",
+                                                                  "host":  [
+                                                                               "{{baseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "announcements",
+                                                                               "public"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "category",
+                                                                                    "value":  "scholarships"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "degreeLevel",
+                                                                                    "value":  "masters"
+                                                                                }
+                                                                            ]
+                                                              },
+                                                      "description":  "Public: matches scholarships whose degreeLevels contain the value (same for subject). Responses carry no author data."
+                                                  },
+                                      "response":  [
+
+                                                   ]
+                                  }
+                              ]
+                 },
+                 {
                      "name":  "99 Negative / Security Tests",
                      "item":  [
                                   {

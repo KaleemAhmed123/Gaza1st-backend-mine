@@ -55,7 +55,8 @@ const volunteerAuthProfileSelect = {
   volunteerStatus: true,
   universityAffiliation: true,
   preferredRegionId: true,
-  reviewNotes: true
+  reviewNotes: true,
+  isBlogger: true
 } satisfies Prisma.VolunteerProfileSelect;
 
 const regionalAdminAuthProfileSelect = {
