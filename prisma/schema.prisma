@@ -210,6 +210,8 @@ model VolunteerProfile {
   reviewedBy            String?         @db.ObjectId
   reviewedAt            DateTime?
   reviewNotes           String?
+  // Blogger capability: lets an approved volunteer manage their own public scholarships & processes.
+  isBlogger             Boolean         @default(false)
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
   deletedAt             DateTime?
@@ -460,9 +462,9 @@ model Announcement {
   deletedAt       DateTime?
   createdBy       User      @relation(fields: [createdByUserId], references: [id])
 
-  // --- Scaled Scholarship PRD Fields (populated when category == 'scholarships') ---
-  degreeLevel        String?   // 'undergraduate' | 'masters' | 'phd' | 'research' | 'foundation'
-  subject            String?   // 'engineering' | 'medicine' | 'computer_science' | 'physics' | 'business' | 'humanities' | 'social_sciences' | 'arts' | 'other'
+  // --- Scholarship fields (populated when category == 'scholarships') ---
+  degreeLevels       String[]  @default([]) // values from the configurable degree options (e.g. 'masters', 'phd')
+  subjects           String[]  @default([]) // values from the configurable subject options (e.g. 'computer_science')
   fundingType        String?   // 'fully_funded' | 'partially_funded' | 'tuition_only' | 'living_costs' | 'funding_exhausted'
   scholarshipStatus  String?   @default("open") // 'open' | 'opening_soon' | 'closed' | 'rolling' | 'paused'
   deadline           DateTime?
@@ -483,9 +485,9 @@ model Announcement {
   @@index([category])
   @@index([regionId])
   @@index([universityId])
-  @@index([degreeLevel])
+  @@index([degreeLevels])
   @@index([fundingType])
-  @@index([subject])
+  @@index([subjects])
   @@index([scholarshipStatus])
   @@index([deadline])
 }

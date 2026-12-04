@@ -32,6 +32,7 @@ export async function getAdminVolunteerProfile(actorUserId: string, volunteerId:
           universityAffiliation: true,
           preferredRegionId: true,
           volunteerStatus: true,
+          isBlogger: true,
           reviewedBy: true,
           reviewedAt: true,
           createdAt: true,

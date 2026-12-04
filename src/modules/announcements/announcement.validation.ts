@@ -48,9 +48,9 @@ export const createAnnouncementSchema = z.object({
   showApplyButton: z.boolean().optional(),
   applyLink: z.string().max(2000).nullable().optional(),
 
-  // Scholarship specifications (PRD aligned)
-  degreeLevel: z.string().nullable().optional(),
-  subject: z.string().nullable().optional(),
+  // Scholarship specifications
+  degreeLevels: z.array(z.string().min(1).max(100)).max(100).optional(),
+  subjects: z.array(z.string().min(1).max(100)).max(200).optional(),
   fundingType: z.string().nullable().optional(),
   scholarshipStatus: z.string().nullable().optional(),
   deadline: z.string().nullable().optional().transform(v => (v ? new Date(v) : null)),

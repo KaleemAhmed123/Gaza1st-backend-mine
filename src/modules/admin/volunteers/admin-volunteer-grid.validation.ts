@@ -15,6 +15,7 @@ export const updateVolunteerAssignmentSchema = z.object({
   volunteerStatus: z.nativeEnum(VolunteerStatus).optional(),
   preferredRegionId: objectIdSchema.optional(),
   mentorEnabled: z.boolean().optional(),
+  bloggerEnabled: z.boolean().optional(),
   notes: z.string().optional()
 });
 

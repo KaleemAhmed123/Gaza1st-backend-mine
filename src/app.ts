@@ -27,7 +27,7 @@ import { adminRegionalAdminRouter } from "./modules/admin/regional-admins/admin-
 import { adminStudentProfileRouter } from "./modules/admin/student-profiles/admin-student-profile.routes";
 import { adminStudentGridRouter } from "./modules/admin/students/admin-student-grid.routes";
 import { adminVolunteerGridRouter } from "./modules/admin/volunteers/admin-volunteer-grid.routes";
-import { adminAnnouncementRouter, announcementRouter } from "./modules/announcements/announcement.routes";
+import { adminAnnouncementRouter, announcementRouter, bloggerAnnouncementRouter } from "./modules/announcements/announcement.routes";
 import { authRouter } from "./modules/auth/auth.routes";
 import { adminConfigRouter, configRouter } from "./modules/config/config.routes";
 import {
@@ -95,6 +95,7 @@ app.use("/api/admin/offers", requireModuleEnabled("offers"), adminOfferRouter);
 app.use("/api/admin/config", adminConfigRouter);
 app.use("/api/admin/queries", requireModuleEnabled("queries"), adminQueryRouter);
 app.use("/api/admin/announcements", adminAnnouncementRouter);
+app.use("/api/blogger/announcements", bloggerAnnouncementRouter);
 app.use("/api/admin/audit-logs", requireModuleEnabled("audit_logs"), adminAuditLogRouter);
 app.use("/api/admin/imports", adminCsvImportRouter);
 app.use("/api/admin/site", adminSiteRouter);

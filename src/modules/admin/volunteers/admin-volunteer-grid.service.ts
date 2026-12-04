@@ -326,6 +326,14 @@ export async function updateVolunteerAssignment(input: {
     if (input.data.mentorEnabled === false) {
       throw new ApiError(403, "Regional Admin cannot remove mentor role");
     }
+
+    // Stricter than status actions: blogger access only for volunteers assigned to this admin's region.
+    if (
+      input.data.bloggerEnabled !== undefined &&
+      volunteer.volunteerProfile.preferredRegionId !== scope.regionId
+    ) {
+      throw new ApiError(403, "Regional Admin can only change blogger access for volunteers in their own region");
+    }
   }
 
   if (input.data.preferredRegionId) {
@@ -349,6 +357,7 @@ export async function updateVolunteerAssignment(input: {
         ...(input.data.volunteerStatus ? { volunteerStatus: input.data.volunteerStatus } : {}),
         ...(input.data.preferredRegionId ? { preferredRegionId: input.data.preferredRegionId } : {}),
         ...(input.data.notes !== undefined ? { reviewNotes: input.data.notes } : {}),
+        ...(input.data.bloggerEnabled !== undefined ? { isBlogger: input.data.bloggerEnabled } : {}),
         ...(input.data.volunteerStatus
           ? {
               reviewedBy: input.actorUserId,
@@ -374,6 +383,7 @@ export async function updateVolunteerAssignment(input: {
             universityAffiliation: true,
             preferredRegionId: true,
             volunteerStatus: true,
+            isBlogger: true,
             reviewedBy: true,
             reviewedAt: true,
             updatedAt: true

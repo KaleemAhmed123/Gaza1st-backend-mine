@@ -11,14 +11,9 @@ import type {
   UpdateAnnouncementInput
 } from "./announcement.validation";
 
+type AnnouncementActor = { id: string; roles: string[] };
+
 const announcementInclude = {
-  createdBy: {
-    select: {
-      id: true,
-      fullName: true,
-      email: true
-    }
-  },
   university: {
     select: {
       id: true,
@@ -43,6 +38,42 @@ const announcementInclude = {
     }
   }
 };
+
+// Read endpoints (public + logged-in readers) must not expose who authored a post.
+const readerOmit = { createdByUserId: true } as const;
+
+// Bloggers (approved volunteers with isBlogger) may only manage public scholarships & processes.
+const BLOGGER_CATEGORIES = new Set(["scholarships", "university_process"]);
+
+function isAnnouncementAdmin(user: AnnouncementActor) {
+  return user.roles.includes("master_admin") || user.roles.includes("regional_admin");
+}
+
+/**
+ * Applies blogger constraints in place. Admins are unaffected.
+ * Bloggers always publish publicly (no region targeting) and only in blogger categories.
+ */
+function applyBloggerConstraints(
+  data: { category?: string; isPublic?: boolean; regionId?: string | null },
+  user: AnnouncementActor,
+  { requireCategory }: { requireCategory: boolean }
+) {
+  if (isAnnouncementAdmin(user)) return;
+
+  if (requireCategory || data.category !== undefined) {
+    if (!data.category || !BLOGGER_CATEGORIES.has(data.category)) {
+      throw new ApiError(403, "You can only publish scholarships and university processes");
+    }
+  }
+  data.isPublic = true;
+  data.regionId = null;
+}
+
+function ensureScholarshipSpecs(category: string | null | undefined, degreeLevels: string[], subjects: string[]) {
+  if (category !== "scholarships") return;
+  if (degreeLevels.length === 0) throw new ApiError(400, "Select at least one degree level");
+  if (subjects.length === 0) throw new ApiError(400, "Select at least one subject area");
+}
 
 // Static list of valid announcement categories (matches frontend form options)
 const VALID_ANNOUNCEMENT_CATEGORIES = new Set([
@@ -172,7 +203,7 @@ async function ensureAnnouncementViewAccess(announcement: { regionId: string | n
  * Master admins can modify any announcement.
  * Non-master-admin roles (including regional_admin) can only modify their own.
  */
-function ensureAuthorOrAdmin(announcement: { createdByUserId: string }, user: { id: string; roles: string[] }) {
+function ensureAuthorOrAdmin(announcement: { createdByUserId: string }, user: AnnouncementActor) {
   if (user.roles.includes("master_admin")) return;
   if (announcement.createdByUserId === user.id) return;
   throw new ApiError(403, "Only the author or a Master Admin can modify this announcement");
@@ -208,6 +239,7 @@ export async function listPublishedAnnouncements(query: ListAnnouncementsQuery, 
       ...regionFilter
     },
     include: announcementInclude,
+    omit: readerOmit,
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }]
   });
 }
@@ -262,9 +294,9 @@ export async function listPublicAnnouncements(query: ListPublicAnnouncementsQuer
       ...(query.category ? { category: query.category } : {}),
       ...(query.universityId ? { universityId: query.universityId } : {}),
       ...(query.regionId ? { regionId: query.regionId } : {}),
-      ...(query.degreeLevel ? { degreeLevel: query.degreeLevel } : {}),
+      ...(query.degreeLevel ? { degreeLevels: { has: query.degreeLevel } } : {}),
       ...(query.fundingType ? { fundingType: query.fundingType } : {}),
-      ...(query.subject ? { subject: query.subject } : {}),
+      ...(query.subject ? { subjects: { has: query.subject } } : {}),
       ...(query.scholarshipStatus ? { scholarshipStatus: query.scholarshipStatus } : {}),
       ...(deadlineCondition ? deadlineCondition : {}),
       ...(query.search
@@ -279,6 +311,7 @@ export async function listPublicAnnouncements(query: ListPublicAnnouncementsQuer
         : {})
     },
     include: announcementInclude,
+    omit: readerOmit,
     orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }]
   });
 }
@@ -289,7 +322,8 @@ export async function getPublicAnnouncement(id: string) {
   }
   const announcement = await prisma.announcement.findFirst({
     where: { id, deletedAt: null, isPublished: true, isPublic: true },
-    include: announcementInclude
+    include: announcementInclude,
+    omit: readerOmit
   });
 
   if (!announcement) {
@@ -326,7 +360,8 @@ export async function getPublishedAnnouncement(id: string, user: { id: string; r
   }
   const announcement = await prisma.announcement.findFirst({
     where: { id, deletedAt: null, isPublished: true },
-    include: announcementInclude
+    include: announcementInclude,
+    omit: readerOmit
   });
 
   if (!announcement) {
@@ -344,6 +379,10 @@ export async function listAdminAnnouncements(
 ) {
   const isRegional = user.roles.includes("regional_admin") && !user.roles.includes("master_admin");
   let filter: any = { deletedAt: null };
+
+  if (!isAnnouncementAdmin(user)) {
+    filter.createdByUserId = user.id; // blogger: own posts only
+  }
 
   if (isRegional) {
     const profile = await prisma.regionalAdminProfile.findUnique({
@@ -380,8 +419,11 @@ export async function listAdminAnnouncements(
   });
 }
 
-export async function getAdminAnnouncement(id: string, user: { id: string; roles: string[] }) {
+export async function getAdminAnnouncement(id: string, user: AnnouncementActor) {
   const announcement = await ensureAnnouncement(id);
+  if (!isAnnouncementAdmin(user) && announcement.createdByUserId !== user.id) {
+    throw new ApiError(404, "Announcement not found");
+  }
   await ensureAnnouncementViewAccess(announcement, user);
   return announcement;
 }
@@ -419,9 +461,13 @@ export async function createAnnouncement(input: {
   ipAddress?: string;
   userAgent?: string;
 }) {
+  applyBloggerConstraints(input.data, input.user, { requireCategory: true });
   await ensureCategory(input.data.category);
   await validateRegionTarget(input.data.regionId, input.user);
   await validateAnnouncementLimits(input.data.body);
+  const degreeLevels = input.data.degreeLevels ?? [];
+  const subjects = input.data.subjects ?? [];
+  ensureScholarshipSpecs(input.data.category, degreeLevels, subjects);
 
   const isPublished = input.data.isPublished ?? false;
   const createPayload: any = {
@@ -436,8 +482,8 @@ export async function createAnnouncement(input: {
     publishedAt: isPublished ? new Date() : undefined,
     showApplyButton: (input.data as any).showApplyButton ?? false,
     applyLink: (input.data as any).applyLink || null,
-    degreeLevel: input.data.degreeLevel || null,
-    subject: input.data.subject || null,
+    degreeLevels,
+    subjects,
     fundingType: input.data.fundingType || null,
     scholarshipStatus: input.data.scholarshipStatus || 'open',
     deadline: input.data.deadline || null,
@@ -486,8 +532,14 @@ export async function updateAnnouncement(input: {
 }) {
   const announcement = await ensureAnnouncement(input.announcementId);
   ensureAuthorOrAdmin(announcement, input.user);
+  applyBloggerConstraints(input.data, input.user, { requireCategory: false });
 
   await ensureCategory(input.data.category);
+  ensureScholarshipSpecs(
+    input.data.category ?? announcement.category,
+    input.data.degreeLevels ?? announcement.degreeLevels,
+    input.data.subjects ?? announcement.subjects
+  );
   if (input.data.regionId !== undefined) {
     await validateRegionTarget(input.data.regionId, input.user);
   }
@@ -509,8 +561,8 @@ export async function updateAnnouncement(input: {
     publishedAt: publishNow ? new Date() : unpublishNow ? null : undefined,
     showApplyButton: (input.data as any).showApplyButton,
     applyLink: (input.data as any).applyLink,
-    degreeLevel: input.data.degreeLevel !== undefined ? (input.data.degreeLevel || null) : undefined,
-    subject: input.data.subject !== undefined ? (input.data.subject || null) : undefined,
+    degreeLevels: input.data.degreeLevels,
+    subjects: input.data.subjects,
     fundingType: input.data.fundingType !== undefined ? (input.data.fundingType || null) : undefined,
     scholarshipStatus: input.data.scholarshipStatus !== undefined ? (input.data.scholarshipStatus || 'open') : undefined,
     deadline: input.data.deadline !== undefined ? (input.data.deadline || null) : undefined,

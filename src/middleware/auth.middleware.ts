@@ -138,3 +138,32 @@ export async function requireActiveMentor(req: Request, _res: Response, next: Ne
 
   next();
 }
+
+/**
+ * Blogger capability gate (DB-backed, so toggling it off takes effect immediately):
+ * active, non-deleted mentor account with an approved volunteer profile that has isBlogger enabled.
+ */
+export async function requireActiveBlogger(req: Request, _res: Response, next: NextFunction) {
+  if (!req.authUser) {
+    next(new ApiError(401, "Authentication required"));
+    return;
+  }
+
+  try {
+    const user = await prisma.user.findFirst({
+      where: { id: req.authUser.id, deletedAt: null, accountStatus: "active", roles: { has: RoleCode.mentor } },
+      select: { volunteerProfile: { select: { volunteerStatus: true, isBlogger: true, deletedAt: true } } }
+    });
+    const profile = user?.volunteerProfile;
+    const isActiveBlogger =
+      profile && !profile.deletedAt && profile.volunteerStatus === VolunteerStatus.approved && profile.isBlogger;
+
+    if (!isActiveBlogger) {
+      next(new ApiError(403, "Publishing access is not enabled for your account"));
+      return;
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
