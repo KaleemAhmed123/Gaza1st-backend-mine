@@ -44,4 +44,15 @@ describe("convertQuillHtml", () => {
       .toBe('<ol><li>A</li></ol><p style="text-align: justify">x</p>');
     expect(convertQuillHtml(`<p class="ql-size-large">x</p>`)).toBe("<p>x</p>");
   });
+  it("keeps alignment on list items", () => {
+    expect(convertQuillHtml(`<ol><li data-list="bullet" class="ql-align-center">A</li><li data-list="bullet" class="ql-indent-1 ql-align-right">B</li></ol>`))
+      .toBe('<ul><li style="text-align: center">A<ul><li style="text-align: right">B</li></ul></li></ul>');
+  });
+  it("converts Quill 2 code block containers and stays idempotent", () => {
+    const html = '<div class="ql-code-block-container" spellcheck="false"><div class="ql-code-block" data-language="plain">line 1</div><div class="ql-code-block">a &lt; b</div></div>';
+    const out = convertQuillHtml(html);
+    expect(out).toBe("<pre><code>line 1\na &lt; b</code></pre>");
+    expect(convertQuillHtml(out)).toBe(out);
+    expect(sanitizeRichText(convertQuillHtml(sanitizeRichText(out)))).toBe(sanitizeRichText(out));
+  });
 });

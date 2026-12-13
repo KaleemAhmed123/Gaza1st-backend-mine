@@ -1,6 +1,6 @@
 import { HTMLElement, Node, NodeType, parse } from "node-html-parser";
 
-type ListItem = { html: string; children: List[] };
+type ListItem = { html: string; style: string; children: List[] };
 type List = { tag: "ul" | "ol"; items: ListItem[] };
 
 const ALIGNMENTS = ["center", "right", "justify", "left"];
@@ -13,6 +13,16 @@ function isBlankText(node: Node): boolean {
   return node.nodeType === NodeType.TEXT_NODE && node.rawText.trim() === "";
 }
 
+function alignOf(classes: string[]): string | undefined {
+  return classes
+    .map((c) => /^ql-align-(\w+)$/.exec(c)?.[1])
+    .find((a): a is string => !!a && ALIGNMENTS.includes(a));
+}
+
+function classList(el: HTMLElement): string[] {
+  return (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
+}
+
 function indentOf(li: HTMLElement): number {
   const match = /(?:^|\s)ql-indent-(\d+)(?:\s|$)/.exec(li.getAttribute("class") ?? "");
   return match ? Number(match[1]) : 0;
@@ -20,7 +30,7 @@ function indentOf(li: HTMLElement): number {
 
 function renderList(list: List): string {
   const items = list.items
-    .map((item) => `<li>${item.html}${item.children.map(renderList).join("")}</li>`)
+    .map((item) => `<li${item.style}>${item.html}${item.children.map(renderList).join("")}</li>`)
     .join("");
   return `<${list.tag}>${items}</${list.tag}>`;
 }
@@ -47,7 +57,12 @@ function convertQuillList(ol: HTMLElement): string {
         }
         stack[level] = list;
       }
-      stack[level].items.push({ html: node.innerHTML, children: [] });
+      const align = alignOf(classList(node));
+      stack[level].items.push({
+        html: node.innerHTML,
+        style: align ? ` style="text-align: ${align}"` : "",
+        children: [],
+      });
     } else if (isElement(node)) {
       stack = [];
       out.push(node.toString());
@@ -57,10 +72,8 @@ function convertQuillList(ol: HTMLElement): string {
 }
 
 function cleanAttributes(el: HTMLElement): void {
-  const classes = (el.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
-  const align = classes
-    .map((c) => /^ql-align-(\w+)$/.exec(c)?.[1])
-    .find((a): a is string => !!a && ALIGNMENTS.includes(a));
+  const classes = classList(el);
+  const align = alignOf(classes);
   const kept = classes.filter((c) => !c.startsWith("ql-"));
 
   if (kept.length) el.setAttribute("class", kept.join(" "));
@@ -109,6 +122,12 @@ export function convertQuillHtml(html: string): string {
 
   for (const pre of root.querySelectorAll("pre.ql-syntax")) {
     pre.replaceWith(parse(`<pre><code>${pre.innerHTML}</code></pre>`));
+  }
+
+  // Quill 2 live-editor code blocks: one div.ql-code-block per line.
+  for (const box of root.querySelectorAll("div.ql-code-block-container")) {
+    const lines = box.querySelectorAll("div.ql-code-block").map((line) => line.innerHTML);
+    box.replaceWith(parse(`<pre><code>${lines.join("\n")}</code></pre>`));
   }
 
   for (const el of root.querySelectorAll("*")) cleanAttributes(el);
