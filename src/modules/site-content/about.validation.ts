@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { objectIdSchema } from "../../shared/validation";
-import { sanitizeRichText } from "./html-sanitizer";
+import { richTextBody } from "../../shared/rich-text";
 
 /** Preset palettes built on the site's design tokens. Text colour is derived from the tone on the frontend. */
 export const TONES = ["surface", "white", "primary", "primaryContainer", "inverseSurface", "tertiaryTint"] as const;
@@ -8,7 +8,8 @@ const toneSchema = z.enum(TONES).default("surface");
 
 const text = (max: number) => z.string().trim().max(max);
 const requiredText = (max: number) => text(max).min(1);
-const richText = z.string().max(20_000).transform(sanitizeRichText);
+// Existing About blocks may have empty html, so an empty result is allowed here.
+const richText = richTextBody(20_000, { allowEmpty: true });
 const iconName = z.string().trim().regex(/^[a-z0-9_]+$/, "Use a Material Symbols icon name").max(40);
 const linkHref = z
   .string()

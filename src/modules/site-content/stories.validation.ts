@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { objectIdSchema } from "../../shared/validation";
-import { sanitizeRichText } from "./html-sanitizer";
+import { richTextBody } from "../../shared/rich-text";
 
 const optionalText = (max: number) =>
   z
@@ -11,6 +11,7 @@ const optionalText = (max: number) =>
     .transform((v) => (v ? v : null));
 
 export const createStorySchema = z.object({
+  title: optionalText(160),
   // First or preferred name only. There is intentionally no surname field.
   displayName: z.string().trim().min(1).max(60),
   country: z.string().trim().min(1).max(80),
@@ -18,7 +19,7 @@ export const createStorySchema = z.object({
   university: optionalText(200),
   course: optionalText(200),
   scholarship: optionalText(200),
-  journey: z.string().max(20_000).transform(sanitizeRichText),
+  journey: richTextBody(20_000, { allowImages: true }),
   currentStatus: optionalText(200),
   quote: optionalText(500),
   photoMediaId: objectIdSchema.nullish(),

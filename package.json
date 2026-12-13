@@ -12,6 +12,7 @@
     "start": "node dist/server.js",
     "postinstall": "prisma generate",
     "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "prisma:seed": "tsx prisma/seed.ts",
@@ -19,7 +20,8 @@
     "prisma:seed:regional-admin": "tsx prisma/seed-regional-admin.ts",
     "prisma:studio": "prisma studio",
     "mongo:backfill-deleted-at": "tsx scripts/backfill-mongo-deleted-at.ts",
-    "mongo:backfill-email-verified": "tsx scripts/backfill-email-verified.ts"
+    "mongo:backfill-email-verified": "tsx scripts/backfill-email-verified.ts",
+    "content:convert-rich-text": "tsx scripts/convert-rich-text.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1075.0",
@@ -40,6 +42,7 @@
     "morgan": "^1.10.0",
     "multer": "^2.1.1",
     "node-cron": "^4.5.0",
+    "node-html-parser": "^9.0.21",
     "nodemailer": "^9.0.1",
     "sanitize-html": "^2.18.1",
     "sharp": "^0.35.5",
@@ -61,6 +64,7 @@
     "@types/sanitize-html": "^2.16.2",
     "prisma": "^6.8.2",
     "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   }
 }

@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import * as appConfigService from "./app-config.service";
 import { invalidateModuleAccessCache } from "../../middleware/module-access.middleware";
+import { homepageFaqsSchema } from "./homepage-faqs";
 
 // Public configs allowed to be fetched without auth.
 // community_guidelines_url / data_privacy_url used to live here but are now served as
@@ -60,7 +61,16 @@ export async function updateConfigHandler(req: Request, res: Response) {
       return res.status(400).json({ success: false, message: "Value is required" });
     }
 
-    const data = await appConfigService.upsertAppConfig(key, value, updatedBy);
+    let stored = value;
+    if (key === "homepage_faqs") {
+      const parsed = homepageFaqsSchema.safeParse(value);
+      if (!parsed.success) {
+        return res.status(400).json({ success: false, message: parsed.error.issues[0]?.message ?? "Invalid FAQ list" });
+      }
+      stored = parsed.data;
+    }
+
+    const data = await appConfigService.upsertAppConfig(key, stored, updatedBy);
     if (key === "navigation_tab_controls") {
       invalidateModuleAccessCache();
     }

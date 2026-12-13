@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { objectIdSchema } from "../../shared/validation";
+import { richTextBody } from "../../shared/rich-text";
 
 export const listAnnouncementsQuerySchema = z.object({
   category: z.string().min(1).optional(),
@@ -39,7 +40,7 @@ export const listAdminAnnouncementsQuerySchema = z.object({
 
 export const createAnnouncementSchema = z.object({
   title: z.string().min(3).max(180),
-  body: z.string().min(3).max(500000),
+  body: richTextBody(500_000),
   category: z.string().min(1).optional(),
   isPublished: z.boolean().optional(),
   isPublic: z.boolean().optional(),

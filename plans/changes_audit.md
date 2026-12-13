@@ -988,3 +988,52 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 ### Known pre-existing issues seen (not changed)
 - Volunteer profile "Regional Assignment" reads `regionalAdminProfile.region`, so volunteers always show "Global / Unassigned" even when assigned (e.g. Egypt).
 - Volunteer profile "Assigned Students" links to `/regional-admin/students/:id`, which has no page (regional view only).
+
+## 2026-12-13 - Shared Rich-Text Cleaner And Test Runner
+
+### Backend
+- `src/shared/rich-text.ts` added: `sanitizeRichText(html, { allowImages? })`, `PUBLIC_MEDIA_SRC`, `SanitizeOptions`. One allowlist cleaner intended for all rich-text fields.
+- Keeps headings, inline marks, lists, blockquote, code blocks, links, coloured/highlighted spans, text alignment, spacer divs; images (figure/img/figcaption) only when `allowImages` is set and only from our own media URL.
+- Drops scripts, event handlers, classes, unknown styles and pasted-office formatting; bare-domain links get `https://`; web links open in a new tab; runs of empty paragraphs collapse to one.
+- The older cleaner in `site-content/html-sanitizer.ts` is untouched for now.
+- `vitest` added with `pnpm test`; first tests in `tests/rich-text.test.ts`.
+- Hardening: `mark` keeps `data-color` only when it is a plain hex or rgb colour; xmp, iframe, noembed, noframes, noscript, title and template are dropped together with their contents.
+
+## 2026-12-13 - Rich Text Cleaned On Every Write
+
+### Backend
+- `richTextBody(max, opts)` added to `src/shared/rich-text.ts`: a zod string that is length-capped, cleaned by `sanitizeRichText`, then rejected with "Content is empty after removing unsupported formatting" when no text and no image is left. `allowEmpty` option skips the rejection.
+- Announcement `body` (create, and update through `.partial()`), About block `html` (empty still allowed, no images), story `journey` (images allowed) now use it.
+- `src/modules/config/homepage-faqs.ts` added with `homepageFaqsSchema` (max 50 items, question 1 to 300 chars, cleaned non-empty answer). The `homepage_faqs` config update validates with it, answers 400 with the first issue on failure and stores the cleaned value.
+- The announcement body no longer has the old 3-character minimum; it only needs some content after cleaning.
+- `site-content/html-sanitizer.ts` removed; nothing imports it.
+- Tests: `tests/announcement-body.test.ts`, `tests/homepage-faqs.test.ts`.
+
+## 2026-12-13 - Quill To Tiptap HTML Converter
+
+### Backend
+- `src/shared/quill-to-tiptap.ts` added: `convertQuillHtml(html)`, a pure, idempotent converter (uses `node-html-parser`, newly added) that does not sanitise; callers compose it with `sanitizeRichText`.
+- Quill's single `<ol>` of `data-list` items is rebuilt into nested `ul`/`ol` lists (checklists become bullets, indent jumps are clamped one level at a time, a non-list node ends the run). `ql-ui` spans are removed, `ql-align-*` becomes `style="text-align: ..."`, other `ql-*` classes, `contenteditable` and `spellcheck` are dropped, `pre.ql-syntax` becomes `<pre><code>`, and runs of empty paragraphs collapse to one.
+- Tests: `tests/quill-to-tiptap.test.ts`.
+- Fix: list-item `ql-align-*` now carries over as `style="text-align: ..."` on the `<li>`; Quill 2 live-editor code blocks (`div.ql-code-block-container` with one `div.ql-code-block` per line) become `<pre><code>` with lines joined by newlines.
+
+## 2026-12-13 - One-Off Rich-Text Conversion Script
+
+### Backend
+- `scripts/convert-rich-text.ts` added (`pnpm content:convert-rich-text [--apply]`): one-off Quill to Tiptap conversion of saved rich text; run before the frontend deploy. Dry run by default.
+- Converts announcement bodies, `homepage_faqs` answers, About page `draft` and `published` block html (no images) and story `journey` (images allowed) with `sanitizeRichText(convertQuillHtml(old))`; writes only changed values.
+- Prints `scanned/changed/images removed` per collection and a WARNING with row ids when an image would be dropped. Dry run shows 200-character excerpts for the first 3 changes; apply mode never prints content.
+- Backfills `bodyMediaIds: []` on story documents that lack it (raw command, apply only).
+
+## 2026-12-13 - Story Title And Consent-Gated Inline Photos
+
+### Backend
+- `StudentStory` gains `title String?` and `bodyMediaIds String[] @db.ObjectId @default([])` (pushed to the dev DB). Story create/update accept `title` (max 160) and both admin and public DTOs return `title`.
+- `site-content/story-media.ts`: `extractStoryMediaIds(html)` returns unique media ids from `img src` values that match `/api/public/media/:id`, in first-seen order. Tests: `tests/story-media.test.ts`.
+- `media.service.ts`: `setManyMediaPublic(ids, isPublic)`, one `updateMany` (no-op for an empty list).
+- `stories.service.ts`: `syncPhotoVisibility` became `syncStoryMediaVisibility`; the main photo and every `bodyMediaIds` image are public only while the story is published with granted consent and photo consent (create, update, consent, publish, unpublish all call it). On create/update with `journey`, ids are extracted, checked to exist (else 400 `MEDIA_NOT_FOUND`) and stored; images removed from the journey become private; delete makes the photo and all body images private.
+- Public DTO: without photo consent the journey is re-sanitised with images disallowed, so no `<figure>` is exposed.
+- Postman: `scripts/update-postman-collection.ps1` adds `title` to Admin Create Story and an Admin Update Story request.
+
+### Fix: story media fails closed
+- `stories.service.ts`: every step that hides story images now runs before the story write (removed body ids and replaced photo on update, all media on delete, unpublish, and consent changes that cannot show photos), so a failure can only leave an image wrongly hidden, never public. Publishing and granting photo consent still sync after the write. The photo and body images are changed in one `setManyMediaPublic` call. A missing `bodyMediaIds` on older documents is read as `[]`.
