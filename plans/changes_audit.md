@@ -1008,3 +1008,10 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - The announcement body no longer has the old 3-character minimum; it only needs some content after cleaning.
 - `site-content/html-sanitizer.ts` removed; nothing imports it.
 - Tests: `tests/announcement-body.test.ts`, `tests/homepage-faqs.test.ts`.
+
+## 2026-12-13 - Quill To Tiptap HTML Converter
+
+### Backend
+- `src/shared/quill-to-tiptap.ts` added: `convertQuillHtml(html)`, a pure, idempotent converter (uses `node-html-parser`, newly added) that does not sanitise; callers compose it with `sanitizeRichText`.
+- Quill's single `<ol>` of `data-list` items is rebuilt into nested `ul`/`ol` lists (checklists become bullets, indent jumps are clamped one level at a time, a non-list node ends the run). `ql-ui` spans are removed, `ql-align-*` becomes `style="text-align: ..."`, other `ql-*` classes, `contenteditable` and `spellcheck` are dropped, `pre.ql-syntax` becomes `<pre><code>`, and runs of empty paragraphs collapse to one.
+- Tests: `tests/quill-to-tiptap.test.ts`.
