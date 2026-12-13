@@ -997,3 +997,4 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - Drops scripts, event handlers, classes, unknown styles and pasted-office formatting; bare-domain links get `https://`; web links open in a new tab; runs of empty paragraphs collapse to one.
 - The older cleaner in `site-content/html-sanitizer.ts` is untouched for now.
 - `vitest` added with `pnpm test`; first tests in `tests/rich-text.test.ts`.
+- Hardening: `mark` keeps `data-color` only when it is a plain hex or rgb colour; xmp, iframe, noembed, noframes, noscript, title and template are dropped together with their contents.

@@ -14,6 +14,7 @@ const MEDIA_ID = /^[a-f0-9]{24}$/;
 const EMPTY_PARAGRAPHS = /(?:<p>(?:\s|<br\s*\/?>)*<\/p>\s*){2,}/g;
 
 const TAGS = ["p", "br", "h2", "h3", "h4", "strong", "b", "em", "i", "u", "s", "ul", "ol", "li", "blockquote", "pre", "code", "a", "span", "mark", "div"];
+const DROPPED_WITH_CONTENT = ["script", "style", "textarea", "option", "xmp", "iframe", "noembed", "noframes", "noscript", "title", "template"];
 const IMAGE_TAGS = ["figure", "img", "figcaption"];
 
 function buildOptions(allowImages: boolean): sanitizeHtml.IOptions {
@@ -43,7 +44,7 @@ function buildOptions(allowImages: boolean): sanitizeHtml.IOptions {
     allowedSchemes: ["http", "https", "mailto", "tel"],
     allowProtocolRelative: false,
     // Without images, a figure goes with its caption text.
-    nonTextTags: allowImages ? ["script", "style", "textarea", "option"] : ["script", "style", "textarea", "option", "figure"],
+    nonTextTags: allowImages ? DROPPED_WITH_CONTENT : [...DROPPED_WITH_CONTENT, "figure"],
     transformTags: {
       a: (tagName, attribs) => {
         const next = { ...attribs };
@@ -59,6 +60,12 @@ function buildOptions(allowImages: boolean): sanitizeHtml.IOptions {
           delete next.target;
           delete next.rel;
         }
+        return { tagName, attribs: next };
+      },
+      mark: (tagName, attribs) => {
+        const next = { ...attribs };
+        const color = (next["data-color"] ?? "").trim();
+        if (next["data-color"] !== undefined && !(HEX_COLOR.test(color) || RGB_COLOR.test(color))) delete next["data-color"];
         return { tagName, attribs: next };
       },
       div: (tagName, attribs) => {

@@ -57,4 +57,16 @@ describe("sanitizeRichText", () => {
     expect(out).toContain("<ul><li>");
     expect(out).not.toMatch(/11pt|Arial|docs-internal|MsoList|list-style-type/);
   });
+
+  it("keeps mark data-color only when it is a plain colour", () => {
+    const bad = sanitizeRichText(`<mark data-color="red;background-image:url(https://evil.test/t)" style="background-color: #fef3c7">m</mark>`);
+    expect(bad).not.toMatch(/data-color|evil|url\(/);
+    expect(bad).toContain("background-color:#fef3c7");
+    expect(sanitizeRichText(`<mark data-color="rgb(1, 2, 3)">m</mark>`)).toContain('data-color="rgb(1, 2, 3)"');
+  });
+
+  it("drops xmp, iframe and similar tags together with their contents", () => {
+    const out = sanitizeRichText(`<p>a</p><xmp><img src=x onerror=alert(1)></xmp><iframe>secret</iframe><noembed>n1</noembed><title>t1</title><template>t2</template>`);
+    expect(out).toBe("<p>a</p>");
+  });
 });
