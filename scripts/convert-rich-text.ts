@@ -46,10 +46,11 @@ function finishRow(stats: Stats, rowId: string, rowState: { changed: boolean; lo
 
 function report(name: string, stats: Stats) {
   console.log(`${name}: scanned ${stats.scanned}, changed ${stats.changed}, images removed: ${stats.imagesRemoved}`);
+  if (stats.imagesRemoved > 0) {
+    const verb = apply ? "were removed from" : "would be removed from";
+    console.log(`WARNING: ${name}: images ${verb} rows: ${stats.imageRowIds.join(", ")}`);
+  }
   if (!apply) {
-    if (stats.imagesRemoved > 0) {
-      console.log(`WARNING: ${name}: images would be removed from rows: ${stats.imageRowIds.join(", ")}`);
-    }
     for (const s of stats.samples) {
       console.log(`  ${s.id}\n    before: ${s.before}\n    after:  ${s.after}`);
     }
@@ -76,7 +77,7 @@ function convertPageDoc(stats: Stats, rowId: string, doc: Json, state: { changed
 
 async function convertAnnouncements() {
   const stats = newStats();
-  const rows = await prisma.announcement.findMany({ where: { deletedAt: null }, select: { id: true, body: true } });
+  const rows = await prisma.announcement.findMany({ where: { OR: [{ deletedAt: null }, { deletedAt: { isSet: false } }] }, select: { id: true, body: true } });
   for (const row of rows) {
     const state = { changed: false, lostImage: false };
     const next = convertValue(stats, row.id, row.body, false, state);
