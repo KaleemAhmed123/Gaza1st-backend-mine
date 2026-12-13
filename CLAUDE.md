@@ -51,6 +51,7 @@ pnpm dev                  # tsx watch src/server.ts  (dev server, port 4000)
 pnpm build                # tsc -> dist/
 pnpm start                # node dist/server.js
 pnpm lint                 # tsc --noEmit (this is the "lint")
+pnpm test                 # vitest run (tests/**/*.test.ts)
 
 pnpm prisma:generate      # regenerate client after schema changes
 pnpm prisma:push          # push schema to MongoDB (no SQL migrations — see §5)
@@ -60,7 +61,7 @@ pnpm prisma:seed:admin    # seed a master admin
 pnpm prisma:seed:regional-admin
 ```
 
-There is no automated test runner configured. "Lint" == typecheck. Always run `pnpm lint` after code changes.
+Tests use vitest (`pnpm test`); coverage is minimal so far (`tests/rich-text.test.ts`). "Lint" == typecheck. Always run `pnpm lint` and `pnpm test` after code changes.
 
 ---
 
@@ -200,6 +201,7 @@ Full detail: `documentation/async-and-realtime.md`.
 | `email.ts`, `email-templates.ts`, `review-email.ts` | transactional email (SMTP) |
 | `csv.ts` | CSV serialization helpers |
 | `validation.ts` | shared zod helpers |
+| `rich-text.ts` | `sanitizeRichText(html, { allowImages? })`: the one allowlist cleaner for all rich-text fields; images only from `/api/public/media/<id>` |
 
 Prefer feature-level helpers first; only promote to `shared/` when logic genuinely repeats. Don't create large generic `utils` dumps (see `ENGINEERING.md`).
 

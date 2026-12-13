@@ -12,6 +12,7 @@
     "start": "node dist/server.js",
     "postinstall": "prisma generate",
     "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
     "prisma:seed": "tsx prisma/seed.ts",
@@ -61,6 +62,7 @@
     "@types/sanitize-html": "^2.16.2",
     "prisma": "^6.8.2",
     "tsx": "^4.19.4",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   }
 }

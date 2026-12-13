@@ -988,3 +988,12 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 ### Known pre-existing issues seen (not changed)
 - Volunteer profile "Regional Assignment" reads `regionalAdminProfile.region`, so volunteers always show "Global / Unassigned" even when assigned (e.g. Egypt).
 - Volunteer profile "Assigned Students" links to `/regional-admin/students/:id`, which has no page (regional view only).
+
+## 2026-12-13 - Shared Rich-Text Cleaner And Test Runner
+
+### Backend
+- `src/shared/rich-text.ts` added: `sanitizeRichText(html, { allowImages? })`, `PUBLIC_MEDIA_SRC`, `SanitizeOptions`. One allowlist cleaner intended for all rich-text fields.
+- Keeps headings, inline marks, lists, blockquote, code blocks, links, coloured/highlighted spans, text alignment, spacer divs; images (figure/img/figcaption) only when `allowImages` is set and only from our own media URL.
+- Drops scripts, event handlers, classes, unknown styles and pasted-office formatting; bare-domain links get `https://`; web links open in a new tab; runs of empty paragraphs collapse to one.
+- The older cleaner in `site-content/html-sanitizer.ts` is untouched for now.
+- `vitest` added with `pnpm test`; first tests in `tests/rich-text.test.ts`.
