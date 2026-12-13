@@ -565,6 +565,7 @@ model SitePage {
 // Deliberately no surname field and no link to the student's User record (data minimisation).
 model StudentStory {
   id                 String             @id @default(auto()) @map("_id") @db.ObjectId
+  title              String?
   displayName        String             // first or preferred name only
   country            String
   previousEducation  String?
@@ -575,6 +576,7 @@ model StudentStory {
   currentStatus      String?
   quote              String?
   photoMediaId       String?            @db.ObjectId
+  bodyMediaIds       String[]           @db.ObjectId @default([])
   consentStatus      StoryConsentStatus @default(none)
   photoConsent       Boolean            @default(false)
   consentRecordedAt  DateTime?

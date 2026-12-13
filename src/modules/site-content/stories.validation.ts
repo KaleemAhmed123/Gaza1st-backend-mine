@@ -11,6 +11,7 @@ const optionalText = (max: number) =>
     .transform((v) => (v ? v : null));
 
 export const createStorySchema = z.object({
+  title: optionalText(160),
   // First or preferred name only. There is intentionally no surname field.
   displayName: z.string().trim().min(1).max(60),
   country: z.string().trim().min(1).max(80),

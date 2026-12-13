@@ -143,6 +143,11 @@ export async function setMediaPublic(id: string, isPublic: boolean) {
   await prisma.mediaAsset.updateMany({ where: { id, deletedAt: null }, data: { isPublic } });
 }
 
+export async function setManyMediaPublic(ids: string[], isPublic: boolean) {
+  if (!ids.length) return;
+  await prisma.mediaAsset.updateMany({ where: { id: { in: ids }, deletedAt: null }, data: { isPublic } });
+}
+
 export type ServableMedia =
   | { kind: "stream"; stream: Readable; mimeType: string; sizeBytes: number }
   | { kind: "file"; path: string; mimeType: string; sizeBytes: number };

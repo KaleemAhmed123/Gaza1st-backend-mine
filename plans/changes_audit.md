@@ -1024,3 +1024,13 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - Converts announcement bodies, `homepage_faqs` answers, About page `draft` and `published` block html (no images) and story `journey` (images allowed) with `sanitizeRichText(convertQuillHtml(old))`; writes only changed values.
 - Prints `scanned/changed/images removed` per collection and a WARNING with row ids when an image would be dropped. Dry run shows 200-character excerpts for the first 3 changes; apply mode never prints content.
 - Backfills `bodyMediaIds: []` on story documents that lack it (raw command, apply only).
+
+## 2026-12-13 - Story Title And Consent-Gated Inline Photos
+
+### Backend
+- `StudentStory` gains `title String?` and `bodyMediaIds String[] @db.ObjectId @default([])` (pushed to the dev DB). Story create/update accept `title` (max 160) and both admin and public DTOs return `title`.
+- `site-content/story-media.ts`: `extractStoryMediaIds(html)` returns unique media ids from `img src` values that match `/api/public/media/:id`, in first-seen order. Tests: `tests/story-media.test.ts`.
+- `media.service.ts`: `setManyMediaPublic(ids, isPublic)`, one `updateMany` (no-op for an empty list).
+- `stories.service.ts`: `syncPhotoVisibility` became `syncStoryMediaVisibility`; the main photo and every `bodyMediaIds` image are public only while the story is published with granted consent and photo consent (create, update, consent, publish, unpublish all call it). On create/update with `journey`, ids are extracted, checked to exist (else 400 `MEDIA_NOT_FOUND`) and stored; images removed from the journey become private; delete makes the photo and all body images private.
+- Public DTO: without photo consent the journey is re-sanitised with images disallowed, so no `<figure>` is exposed.
+- Postman: `scripts/update-postman-collection.ps1` adds `title` to Admin Create Story and an Admin Update Story request.

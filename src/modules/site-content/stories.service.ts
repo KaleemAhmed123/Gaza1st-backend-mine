@@ -3,7 +3,9 @@ import type { z } from "zod";
 import { prisma } from "../../db/prisma";
 import { ApiError } from "../../shared/http";
 import { recordAuditLog } from "../../shared/audit";
-import { setMediaPublic, toMediaDto } from "./media.service";
+import { sanitizeRichText } from "../../shared/rich-text";
+import { extractStoryMediaIds } from "./story-media";
+import { setManyMediaPublic, setMediaPublic, toMediaDto } from "./media.service";
 import type { Actor } from "./request-actor";
 import type { createStorySchema, setConsentSchema, updateStorySchema } from "./stories.validation";
 
@@ -21,9 +23,17 @@ async function findOrThrow(id: string) {
 const photoIsPublic = (story: Pick<StudentStory, "isPublished" | "consentStatus" | "photoConsent">) =>
   story.isPublished && story.consentStatus === "granted" && story.photoConsent;
 
-/** Keep the attached photo's public visibility in lock-step with the story's consent state. */
-async function syncPhotoVisibility(story: StudentStory) {
-  if (story.photoMediaId) await setMediaPublic(story.photoMediaId, photoIsPublic(story));
+/** Keep the main photo and every inline body image in lock-step with the story's consent state. */
+async function syncStoryMediaVisibility(story: StudentStory) {
+  const isPublic = photoIsPublic(story);
+  if (story.photoMediaId) await setMediaPublic(story.photoMediaId, isPublic);
+  await setManyMediaPublic(story.bodyMediaIds, isPublic);
+}
+
+async function assertBodyMediaExist(ids: string[]) {
+  if (!ids.length) return;
+  const count = await prisma.mediaAsset.count({ where: { id: { in: ids }, deletedAt: null } });
+  if (count !== ids.length) throw new ApiError(400, "An image in the story no longer exists", "MEDIA_NOT_FOUND");
 }
 
 async function assertPhotoExists(photoMediaId: string | null | undefined) {
@@ -42,6 +52,7 @@ async function photoDtoFor(story: StudentStory) {
 async function toAdminDto(story: StudentStory) {
   return {
     id: story.id,
+    title: story.title,
     displayName: story.displayName,
     country: story.country,
     previousEducation: story.previousEducation,
@@ -68,13 +79,14 @@ async function toAdminDto(story: StudentStory) {
 async function toPublicDto(story: StudentStory) {
   return {
     id: story.id,
+    title: story.title,
     displayName: story.displayName,
     country: story.country,
     previousEducation: story.previousEducation,
     university: story.university,
     course: story.course,
     scholarship: story.scholarship,
-    journey: story.journey,
+    journey: story.photoConsent ? story.journey : sanitizeRichText(story.journey, { allowImages: false }),
     currentStatus: story.currentStatus,
     quote: story.quote,
     photo: story.photoConsent ? await photoDtoFor(story) : null,
@@ -115,9 +127,11 @@ export async function getAdminStory(id: string) {
 
 export async function createStory(data: z.infer<typeof createStorySchema>, actor: Actor) {
   await assertPhotoExists(data.photoMediaId);
+  const bodyMediaIds = extractStoryMediaIds(data.journey);
+  await assertBodyMediaExist(bodyMediaIds);
   // deletedAt is explicit: on MongoDB a missing field does not match `deletedAt: null`.
-  const story = await prisma.studentStory.create({ data: { ...data, createdBy: actor.actorUserId, deletedAt: null } });
-  await syncPhotoVisibility(story); // new stories are unpublished, so a photo starts private
+  const story = await prisma.studentStory.create({ data: { ...data, bodyMediaIds, createdBy: actor.actorUserId, deletedAt: null } });
+  await syncStoryMediaVisibility(story); // new stories are unpublished, so a photo starts private
   await recordAuditLog({ ...actor, action: "story_created", entityType: "student_story", entityId: story.id });
   return toAdminDto(story);
 }
@@ -125,12 +139,15 @@ export async function createStory(data: z.infer<typeof createStorySchema>, actor
 export async function updateStory(id: string, data: z.infer<typeof updateStorySchema>, actor: Actor) {
   const before = await findOrThrow(id);
   await assertPhotoExists(data.photoMediaId);
+  const bodyMediaIds = data.journey === undefined ? undefined : extractStoryMediaIds(data.journey);
+  if (bodyMediaIds) await assertBodyMediaExist(bodyMediaIds);
 
-  const story = await prisma.studentStory.update({ where: { id }, data });
+  const story = await prisma.studentStory.update({ where: { id }, data: { ...data, ...(bodyMediaIds ? { bodyMediaIds } : {}) } });
+  if (bodyMediaIds) await setManyMediaPublic(before.bodyMediaIds.filter((m) => !bodyMediaIds.includes(m)), false);
   if (before.photoMediaId && before.photoMediaId !== story.photoMediaId) {
     await setMediaPublic(before.photoMediaId, false); // a replaced photo must not stay reachable
   }
-  await syncPhotoVisibility(story);
+  await syncStoryMediaVisibility(story);
   await recordAuditLog({
     ...actor,
     action: "story_updated",
@@ -158,7 +175,7 @@ export async function setStoryConsent(id: string, input: z.infer<typeof setConse
       ...(granted ? {} : { isPublished: false })
     }
   });
-  await syncPhotoVisibility(story);
+  await syncStoryMediaVisibility(story);
   await recordAuditLog({
     ...actor,
     action: input.status === "withdrawn" ? "story_consent_withdrawn" : "story_consent_updated",
@@ -179,7 +196,7 @@ export async function publishStory(id: string, actor: Actor) {
     where: { id },
     data: { isPublished: true, publishedAt: before.publishedAt ?? new Date() }
   });
-  await syncPhotoVisibility(story);
+  await syncStoryMediaVisibility(story);
   await recordAuditLog({ ...actor, action: "story_published", entityType: "student_story", entityId: id });
   return toAdminDto(story);
 }
@@ -187,7 +204,7 @@ export async function publishStory(id: string, actor: Actor) {
 export async function unpublishStory(id: string, actor: Actor) {
   await findOrThrow(id);
   const story = await prisma.studentStory.update({ where: { id }, data: { isPublished: false } });
-  await syncPhotoVisibility(story);
+  await syncStoryMediaVisibility(story);
   await recordAuditLog({ ...actor, action: "story_unpublished", entityType: "student_story", entityId: id });
   return toAdminDto(story);
 }
@@ -196,5 +213,6 @@ export async function deleteStory(id: string, actor: Actor) {
   const before = await findOrThrow(id);
   await prisma.studentStory.update({ where: { id }, data: { deletedAt: new Date(), isPublished: false } });
   if (before.photoMediaId) await setMediaPublic(before.photoMediaId, false);
+  await setManyMediaPublic(before.bodyMediaIds, false);
   await recordAuditLog({ ...actor, action: "story_deleted", entityType: "student_story", entityId: id });
 }
