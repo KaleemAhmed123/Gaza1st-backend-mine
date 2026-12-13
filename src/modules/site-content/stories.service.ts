@@ -5,7 +5,7 @@ import { ApiError } from "../../shared/http";
 import { recordAuditLog } from "../../shared/audit";
 import { sanitizeRichText } from "../../shared/rich-text";
 import { extractStoryMediaIds } from "./story-media";
-import { setManyMediaPublic, setMediaPublic, toMediaDto } from "./media.service";
+import { setManyMediaPublic, toMediaDto } from "./media.service";
 import type { Actor } from "./request-actor";
 import type { createStorySchema, setConsentSchema, updateStorySchema } from "./stories.validation";
 
@@ -26,8 +26,13 @@ const photoIsPublic = (story: Pick<StudentStory, "isPublished" | "consentStatus"
 /** Keep the main photo and every inline body image in lock-step with the story's consent state. */
 async function syncStoryMediaVisibility(story: StudentStory) {
   const isPublic = photoIsPublic(story);
-  if (story.photoMediaId) await setMediaPublic(story.photoMediaId, isPublic);
-  await setManyMediaPublic(story.bodyMediaIds, isPublic);
+  await setManyMediaPublic(allStoryMediaIds(story), isPublic);
+}
+
+/** Older documents may predate `bodyMediaIds`, so a missing value counts as no images. */
+function allStoryMediaIds(story: Pick<StudentStory, "photoMediaId" | "bodyMediaIds">) {
+  const ids = [...(story.photoMediaId ? [story.photoMediaId] : []), ...(story.bodyMediaIds ?? [])];
+  return [...new Set(ids)];
 }
 
 async function assertBodyMediaExist(ids: string[]) {
@@ -142,11 +147,16 @@ export async function updateStory(id: string, data: z.infer<typeof updateStorySc
   const bodyMediaIds = data.journey === undefined ? undefined : extractStoryMediaIds(data.journey);
   if (bodyMediaIds) await assertBodyMediaExist(bodyMediaIds);
 
+  // Hide first: if a later write fails an image may be wrongly hidden (repaired by the next sync),
+  // but never left public after nothing references it any more.
+  const removedIds = bodyMediaIds ? (before.bodyMediaIds ?? []).filter((m) => !bodyMediaIds.includes(m)) : [];
+  const replacedPhoto =
+    data.photoMediaId !== undefined && before.photoMediaId && before.photoMediaId !== data.photoMediaId
+      ? [before.photoMediaId]
+      : [];
+  await setManyMediaPublic([...removedIds, ...replacedPhoto], false);
+
   const story = await prisma.studentStory.update({ where: { id }, data: { ...data, ...(bodyMediaIds ? { bodyMediaIds } : {}) } });
-  if (bodyMediaIds) await setManyMediaPublic(before.bodyMediaIds.filter((m) => !bodyMediaIds.includes(m)), false);
-  if (before.photoMediaId && before.photoMediaId !== story.photoMediaId) {
-    await setMediaPublic(before.photoMediaId, false); // a replaced photo must not stay reachable
-  }
   await syncStoryMediaVisibility(story);
   await recordAuditLog({
     ...actor,
@@ -161,6 +171,9 @@ export async function updateStory(id: string, data: z.infer<typeof updateStorySc
 export async function setStoryConsent(id: string, input: z.infer<typeof setConsentSchema>, actor: Actor) {
   const before = await findOrThrow(id);
   const granted = input.status === "granted";
+
+  // Hide before the write when the new state cannot show photos; granting is synced after.
+  if (!granted || !input.photoConsent) await setManyMediaPublic(allStoryMediaIds(before), false);
 
   const story = await prisma.studentStory.update({
     where: { id },
@@ -202,7 +215,8 @@ export async function publishStory(id: string, actor: Actor) {
 }
 
 export async function unpublishStory(id: string, actor: Actor) {
-  await findOrThrow(id);
+  const before = await findOrThrow(id);
+  await setManyMediaPublic(allStoryMediaIds(before), false); // hide first, then record the state
   const story = await prisma.studentStory.update({ where: { id }, data: { isPublished: false } });
   await syncStoryMediaVisibility(story);
   await recordAuditLog({ ...actor, action: "story_unpublished", entityType: "student_story", entityId: id });
@@ -211,8 +225,8 @@ export async function unpublishStory(id: string, actor: Actor) {
 
 export async function deleteStory(id: string, actor: Actor) {
   const before = await findOrThrow(id);
+  // Hide first: once the story is soft-deleted a retry would 404 and never reach the media.
+  await setManyMediaPublic(allStoryMediaIds(before), false);
   await prisma.studentStory.update({ where: { id }, data: { deletedAt: new Date(), isPublished: false } });
-  if (before.photoMediaId) await setMediaPublic(before.photoMediaId, false);
-  await setManyMediaPublic(before.bodyMediaIds, false);
   await recordAuditLog({ ...actor, action: "story_deleted", entityType: "student_story", entityId: id });
 }

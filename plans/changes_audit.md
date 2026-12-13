@@ -1034,3 +1034,6 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - `stories.service.ts`: `syncPhotoVisibility` became `syncStoryMediaVisibility`; the main photo and every `bodyMediaIds` image are public only while the story is published with granted consent and photo consent (create, update, consent, publish, unpublish all call it). On create/update with `journey`, ids are extracted, checked to exist (else 400 `MEDIA_NOT_FOUND`) and stored; images removed from the journey become private; delete makes the photo and all body images private.
 - Public DTO: without photo consent the journey is re-sanitised with images disallowed, so no `<figure>` is exposed.
 - Postman: `scripts/update-postman-collection.ps1` adds `title` to Admin Create Story and an Admin Update Story request.
+
+### Fix: story media fails closed
+- `stories.service.ts`: every step that hides story images now runs before the story write (removed body ids and replaced photo on update, all media on delete, unpublish, and consent changes that cannot show photos), so a failure can only leave an image wrongly hidden, never public. Publishing and granting photo consent still sync after the write. The photo and body images are changed in one `setManyMediaPublic` call. A missing `bodyMediaIds` on older documents is read as `[]`.
