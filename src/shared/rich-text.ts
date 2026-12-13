@@ -1,4 +1,5 @@
 import sanitizeHtml from "sanitize-html";
+import { z } from "zod";
 
 export interface SanitizeOptions {
   allowImages?: boolean;
@@ -95,3 +96,17 @@ export function sanitizeRichText(html: string, options: SanitizeOptions = {}): s
   const clean = sanitizeHtml(html, options.allowImages ? WITH_IMAGES : WITHOUT_IMAGES);
   return clean.replace(EMPTY_PARAGRAPHS, "<p></p>").trim();
 }
+
+export interface RichTextBodyOptions extends SanitizeOptions {
+  /** Keep a value that is empty after cleaning instead of rejecting it. */
+  allowEmpty?: boolean;
+}
+
+const hasContent = (clean: string) => clean.replace(/<[^>]*>/g, "").trim() !== "" || /<img\b/i.test(clean);
+
+/** Zod string for a rich-text field: length-capped, cleaned, and (unless `allowEmpty`) rejected when nothing is left. */
+export const richTextBody = (max: number, opts: RichTextBodyOptions = {}) => {
+  const { allowEmpty, ...sanitizeOptions } = opts;
+  const cleaned = z.string().max(max).transform((v) => sanitizeRichText(v, sanitizeOptions));
+  return allowEmpty ? cleaned : cleaned.refine(hasContent, "Content is empty after removing unsupported formatting");
+};

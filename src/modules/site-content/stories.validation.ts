@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { objectIdSchema } from "../../shared/validation";
-import { sanitizeRichText } from "./html-sanitizer";
+import { richTextBody } from "../../shared/rich-text";
 
 const optionalText = (max: number) =>
   z
@@ -18,7 +18,7 @@ export const createStorySchema = z.object({
   university: optionalText(200),
   course: optionalText(200),
   scholarship: optionalText(200),
-  journey: z.string().max(20_000).transform(sanitizeRichText),
+  journey: richTextBody(20_000, { allowImages: true }),
   currentStatus: optionalText(200),
   quote: optionalText(500),
   photoMediaId: objectIdSchema.nullish(),

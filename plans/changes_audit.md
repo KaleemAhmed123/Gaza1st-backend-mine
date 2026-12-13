@@ -998,3 +998,13 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - The older cleaner in `site-content/html-sanitizer.ts` is untouched for now.
 - `vitest` added with `pnpm test`; first tests in `tests/rich-text.test.ts`.
 - Hardening: `mark` keeps `data-color` only when it is a plain hex or rgb colour; xmp, iframe, noembed, noframes, noscript, title and template are dropped together with their contents.
+
+## 2026-12-13 - Rich Text Cleaned On Every Write
+
+### Backend
+- `richTextBody(max, opts)` added to `src/shared/rich-text.ts`: a zod string that is length-capped, cleaned by `sanitizeRichText`, then rejected with "Content is empty after removing unsupported formatting" when no text and no image is left. `allowEmpty` option skips the rejection.
+- Announcement `body` (create, and update through `.partial()`), About block `html` (empty still allowed, no images), story `journey` (images allowed) now use it.
+- `src/modules/config/homepage-faqs.ts` added with `homepageFaqsSchema` (max 50 items, question 1 to 300 chars, cleaned non-empty answer). The `homepage_faqs` config update validates with it, answers 400 with the first issue on failure and stores the cleaned value.
+- The announcement body no longer has the old 3-character minimum; it only needs some content after cleaning.
+- `site-content/html-sanitizer.ts` removed; nothing imports it.
+- Tests: `tests/announcement-body.test.ts`, `tests/homepage-faqs.test.ts`.
