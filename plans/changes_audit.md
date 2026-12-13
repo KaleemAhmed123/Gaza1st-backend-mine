@@ -1016,3 +1016,11 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - Quill's single `<ol>` of `data-list` items is rebuilt into nested `ul`/`ol` lists (checklists become bullets, indent jumps are clamped one level at a time, a non-list node ends the run). `ql-ui` spans are removed, `ql-align-*` becomes `style="text-align: ..."`, other `ql-*` classes, `contenteditable` and `spellcheck` are dropped, `pre.ql-syntax` becomes `<pre><code>`, and runs of empty paragraphs collapse to one.
 - Tests: `tests/quill-to-tiptap.test.ts`.
 - Fix: list-item `ql-align-*` now carries over as `style="text-align: ..."` on the `<li>`; Quill 2 live-editor code blocks (`div.ql-code-block-container` with one `div.ql-code-block` per line) become `<pre><code>` with lines joined by newlines.
+
+## 2026-12-13 - One-Off Rich-Text Conversion Script
+
+### Backend
+- `scripts/convert-rich-text.ts` added (`pnpm content:convert-rich-text [--apply]`): one-off Quill to Tiptap conversion of saved rich text; run before the frontend deploy. Dry run by default.
+- Converts announcement bodies, `homepage_faqs` answers, About page `draft` and `published` block html (no images) and story `journey` (images allowed) with `sanitizeRichText(convertQuillHtml(old))`; writes only changed values.
+- Prints `scanned/changed/images removed` per collection and a WARNING with row ids when an image would be dropped. Dry run shows 200-character excerpts for the first 3 changes; apply mode never prints content.
+- Backfills `bodyMediaIds: []` on story documents that lack it (raw command, apply only).

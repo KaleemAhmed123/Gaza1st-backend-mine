@@ -59,6 +59,7 @@ pnpm prisma:studio        # Prisma Studio
 pnpm prisma:seed          # base seed
 pnpm prisma:seed:admin    # seed a master admin
 pnpm prisma:seed:regional-admin
+pnpm content:convert-rich-text [--apply]  # one-off Quill->Tiptap conversion of saved rich text (dry run unless --apply)
 ```
 
 Tests use vitest (`pnpm test`); coverage is minimal so far (`tests/rich-text.test.ts`). "Lint" == typecheck. Always run `pnpm lint` and `pnpm test` after code changes.
