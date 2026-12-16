@@ -1074,3 +1074,4 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 ### Frontend (branch `fix/incomplete-lists`)
 - `AnnouncementsManager`: the region picker also shows for public posts (empty means all regions), and the badge names the region. Scholarships now save their associated university; before, only university processes did.
 - Mentor offers: the details panel sits beside the list on wide screens again.
+- `AnnouncementsManager`: a Regional (Portal) post cannot be saved without a region; before, it was saved as global.
