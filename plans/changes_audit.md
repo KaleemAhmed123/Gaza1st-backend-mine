@@ -1050,3 +1050,9 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 ### Frontend
 - `lib/contact.ts` added with `CONTACT_EMAIL`, replacing every hard-coded address and `NEXT_PUBLIC_ADMIN_CONTACT_EMAIL`. Session cache key is now `gaza1st_session_user`.
 - Partnership wording removed from scholarships, processes and the announcement templates.
+
+## 2026-12-16 - University Lists Show Every University
+
+### Backend
+- `config.service.ts` `listUniversities` (`GET /api/config/universities`): removed the 50-row limit. Dropdowns load this list once and search inside it, so universities after the first 50 names could not be found. Response shape is unchanged.
+- Tests: `tests/university-list.test.ts`.

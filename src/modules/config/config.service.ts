@@ -48,6 +48,7 @@ export async function listAllConfigOptions(groupKey: string) {
   });
 }
 
+// Returns the whole list: dropdowns load it once and search inside it, so a limit hides universities.
 export async function listUniversities(query: ListUniversitiesQuery) {
   return prisma.university.findMany({
     where: {
@@ -58,8 +59,7 @@ export async function listUniversities(query: ListUniversitiesQuery) {
       ...(query.search ? { name: { contains: query.search, mode: "insensitive" } } : {})
     },
     include: { region: true },
-    orderBy: { name: "asc" },
-    take: 50
+    orderBy: { name: "asc" }
   });
 }
 
