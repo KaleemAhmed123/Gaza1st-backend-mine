@@ -5,7 +5,7 @@
 ## Ambiguities & Contradictions
 
 1. **SRS 2, 6, 7 - Volunteer vs Mentor vs Regional Admin roles**
-   - **Problem:** The SRS uses "Volunteer", "Mentor/Volunteer", "Regional Admins", and "Gaza40+ staff/volunteers" in overlapping ways. It also says regional admins can assign volunteer roles.
+   - **Problem:** The SRS uses "Volunteer", "Mentor/Volunteer", "Regional Admins", and "Gaza1st staff/volunteers" in overlapping ways. It also says regional admins can assign volunteer roles.
    - **Recommended resolution:** Use one `users` account model with roles: `student`, `mentor`, `regional_admin`, `master_admin`. A user may have multiple roles only if approved by a Master Admin.
 
 2. **SRS 3 - Volunteer registration is named but not specified**

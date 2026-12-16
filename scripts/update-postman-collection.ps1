@@ -1,8 +1,8 @@
-$collectionPath = "Gaza40+ API.postman_collection.json"
+$collectionPath = "Gaza1st API.postman_collection.json"
 $collection = Get-Content -Raw $collectionPath | ConvertFrom-Json
 
 $collection.info.description = @'
-# Gaza40+ API Full Testing Story
+# Gaza1st API Full Testing Story
 
 Run the collection in this order to test the complete backend flow. This is written as a story, not as feature notes.
 

@@ -1,6 +1,7 @@
 import { prisma } from "../../../db/prisma";
 import { parse } from "csv-parse/sync";
 import { ApiError } from "../../../shared/http";
+import { createRegion } from "../../config/config.service";
 
 export type CsvImportResult = {
   name: string;
@@ -61,20 +62,14 @@ async function importRegionRow(row: string[]): Promise<CsvImportResult> {
     return { name: name || "Unknown", region: "-", success: false, message: "Missing name or code" };
   }
 
-  const existing = await prisma.region.findFirst({
-    where: {
-      OR: [
-        { name: { equals: name, mode: "insensitive" } },
-        { code: { equals: code, mode: "insensitive" } }
-      ]
+  try {
+    await createRegion({ name, code, isActive: true });
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return { name, region: "-", success: false, message: error.message };
     }
-  });
-
-  if (existing) {
-    return { name, region: "-", success: false, message: "Duplicate region name or code" };
+    throw error;
   }
-
-  await prisma.region.create({ data: { name, code, isActive: true } });
   return { name, region: "-", success: true, message: "Added" };
 }
 
@@ -107,7 +102,7 @@ async function importUniversityRow(row: string[]): Promise<CsvImportResult> {
     return { name, region: region.name, success: false, message: "Duplicate university in this region" };
   }
 
-  await prisma.university.create({ data: { name, regionId: region.id, isActive: true } });
+  await prisma.university.create({ data: { name, regionId: region.id, isActive: true, deletedAt: null } });
   return { name, region: region.name, success: true, message: "Added" };
 }
 

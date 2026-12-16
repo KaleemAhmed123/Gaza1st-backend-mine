@@ -1,6 +1,6 @@
 ---
 name: gaza40plus-architecture
-description: Architectural context, repository organization, engineering conventions, and development workflow for the Gaza40+ platform (backend and frontend). Use when implementing features, debugging, reviewing, refactoring, or navigating the repos.
+description: Architectural context, repository organization, engineering conventions, and development workflow for the Gaza1st platform (backend and frontend). Use when implementing features, debugging, reviewing, refactoring, or navigating the repos.
 ---
 
 # Gaza40Plus Architecture Skill

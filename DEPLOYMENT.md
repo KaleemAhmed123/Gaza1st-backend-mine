@@ -1,6 +1,6 @@
 # VPS Deployment Guide
 
-This guide is stored here for safekeeping, but it applies to the entire Gaza40+ project (both Frontend and Backend).
+This guide is stored here for safekeeping, but it applies to the entire Gaza1st project (both Frontend and Backend).
 
 ## 🚀 How to Deploy on a New VPS
 

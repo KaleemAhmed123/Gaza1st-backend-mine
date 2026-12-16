@@ -3,7 +3,7 @@ import { uploadToStorage } from "../src/shared/storage";
 async function runR2Test() {
   console.log("=== Starting R2 Storage Test ===\n");
 
-  const dummyContent = Buffer.from("Hello Gaza40+, this is a test document uploaded directly to R2!");
+  const dummyContent = Buffer.from("Hello Gaza1st, this is a test document uploaded directly to R2!");
 
   try {
     console.log("Uploading test file to 'documents' folder...");

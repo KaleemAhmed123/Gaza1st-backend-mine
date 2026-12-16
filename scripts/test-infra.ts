@@ -24,7 +24,7 @@ async function runTests() {
   try {
     await sendEmailBestEffort({
       to: ["shaamidreez@gmail.com"], // Sent to requested email
-      subject: "Gaza40+ Infrastructure Test",
+      subject: "Gaza1st Infrastructure Test",
       text: "This is a plain text test.",
       html: "<strong>This is an HTML test from the new email abstraction layer!</strong>",
     });

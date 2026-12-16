@@ -52,7 +52,7 @@ export async function sendEmailBestEffort(input: EmailInput) {
       attachments.push({
         filename: "LOGO.png",
         path: logoPath,
-        cid: "gaza40logo"
+        cid: "gaza1stlogo"
       });
     }
 

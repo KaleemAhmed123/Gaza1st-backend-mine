@@ -1,12 +1,12 @@
 Software Requirements & Specification (SRS) 
 
-Project Name: Gaza40+ Student Offer Management Portal Version: 2.0 Date: 14 May, 2026 
+Project Name: Gaza1st Student Offer Management Portal Version: 2.0 Date: 14 May, 2026 
 
 1. Introduction 
 
 1.1 Purpose 
 
-The Gaza40+ Student Portal is a web application designed to streamline the collection, management, and tracking of university offers for Palestinian students from Gaza. It serves as a centralized hub for student data, documentation, financial capability tracking, and communication with the Gaza40+ administrative team. 
+The Gaza1st Student Portal is a web application designed to streamline the collection, management, and tracking of university offers for Palestinian students from Gaza. It serves as a centralized hub for student data, documentation, financial capability tracking, and communication with the Gaza1st administrative team. 
 
 1.2 Scope 
 
@@ -16,9 +16,9 @@ The MVP will focus on a bilingual (English/Arabic) user interface, comprehensive
 
 Student: The primary user. Can log in, complete their profile, add/edit/remove university offers, upload necessary documents, and raise alerts. 
 
-Master Admin: Gaza40+ staff/volunteers. Can view the entire database of students, export data to CSV, and monitor/resolve student alerts. 
+Master Admin: Gaza1st staff/volunteers. Can view the entire database of students, export data to CSV, and monitor/resolve student alerts. 
 
-Regional Admins: Gaza40+ works for securing offers in multiple countries. Each country will have a regional admin, who will have access to only that portion of database which contains offers in that country, , export data to CSV, and monitor/resolve student alerts. There can also be more than one admin. 
+Regional Admins: Gaza1st works for securing offers in multiple countries. Each country will have a regional admin, who will have access to only that portion of database which contains offers in that country, , export data to CSV, and monitor/resolve student alerts. There can also be more than one admin. 
 
 Mentor/Volunteer: For the volunteers there will be a very diluted view. They will be able to monitor the alerts assigned to them by global admins. Talk with students resolve it. 
 
@@ -88,7 +88,7 @@ Other English Certifications? (Text input to specify, e.g., Duolingo, IELTS).
 
 Consent & Compliance 
 
-REQ-4D: Before finalizing their profile, students must be presented with the Gaza40+ Consent Form. 
+REQ-4D: Before finalizing their profile, students must be presented with the Gaza1st Consent Form. 
 
 REQ-4E: The UI must provide a "Download Consent Form" button. 
 
