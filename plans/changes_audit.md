@@ -1063,3 +1063,14 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - Regional students and volunteers are paged and searched on the server (`components/shared/PaginationBar.tsx`); regional offer search also runs on the server.
 - `useUrlSelector` takes an optional `loadMissing`, so a linked offer opens even when it is not on the loaded page.
 - The notification dropdown has a "Show older" button.
+
+## 2026-12-16 - Public Posts Can Have A Region
+
+### Backend
+- `announcement.service.ts`: a public post's region only describes it. `buildRegionFilter`, `ensureAnnouncementViewAccess` and the regional admin list let everyone see public posts whatever their region. Portal-only regional posts are still restricted.
+- `applyBloggerConstraints` no longer clears `regionId`, so mentors who publish can set a region. Their posts are still always public.
+- Tests: `tests/announcement-region.test.ts`.
+
+### Frontend (branch `fix/incomplete-lists`)
+- `AnnouncementsManager`: the region picker also shows for public posts (empty means all regions), and the badge names the region. Scholarships now save their associated university; before, only university processes did.
+- Mentor offers: the details panel sits beside the list on wide screens again.
