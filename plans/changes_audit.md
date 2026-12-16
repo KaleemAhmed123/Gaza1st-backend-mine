@@ -1056,3 +1056,10 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 ### Backend
 - `config.service.ts` `listUniversities` (`GET /api/config/universities`): removed the 50-row limit. Dropdowns load this list once and search inside it, so universities after the first 50 names could not be found. Response shape is unchanged.
 - Tests: `tests/university-list.test.ts`.
+
+### Frontend (branch `fix/incomplete-lists`)
+- `lib/fetchAllPages.ts` loads every page of a paged endpoint. Used by the mentor pickers (admin and regional offers and queries, approved volunteers only), mentor offers and students, and every student offers list.
+- `paginationFrom` in `lib/apiAdapters.ts` reads page info from the nested `/api/admin/offers` response. The admin and regional offer screens read it from the wrong level, so they never showed a second page.
+- Regional students and volunteers are paged and searched on the server (`components/shared/PaginationBar.tsx`); regional offer search also runs on the server.
+- `useUrlSelector` takes an optional `loadMissing`, so a linked offer opens even when it is not on the loaded page.
+- The notification dropdown has a "Show older" button.
