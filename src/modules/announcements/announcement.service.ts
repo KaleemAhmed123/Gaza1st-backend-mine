@@ -51,10 +51,10 @@ function isAnnouncementAdmin(user: AnnouncementActor) {
 
 /**
  * Applies blogger constraints in place. Admins are unaffected.
- * Bloggers always publish publicly (no region targeting) and only in blogger categories.
+ * Bloggers always publish publicly and only in blogger categories. They may set a region.
  */
 function applyBloggerConstraints(
-  data: { category?: string; isPublic?: boolean; regionId?: string | null },
+  data: { category?: string; isPublic?: boolean },
   user: AnnouncementActor,
   { requireCategory }: { requireCategory: boolean }
 ) {
@@ -66,7 +66,6 @@ function applyBloggerConstraints(
     }
   }
   data.isPublic = true;
-  data.regionId = null;
 }
 
 function ensureScholarshipSpecs(category: string | null | undefined, degreeLevels: string[], subjects: string[]) {
@@ -167,6 +166,7 @@ async function getUserAccessibleRegionIds(user: { id: string; roles: string[] })
 
 /**
  * Builds a Prisma-compatible region filter clause based on the user's accessible regions.
+ * A public post is open to everyone, so its region only describes it and never hides it.
  */
 async function buildRegionFilter(user: { id: string; roles: string[] }) {
   const accessibleRegionIds = await getUserAccessibleRegionIds(user);
@@ -176,6 +176,7 @@ async function buildRegionFilter(user: { id: string; roles: string[] }) {
   return {
     OR: [
       { regionId: null },
+      { isPublic: true },
       ...(accessibleRegionIds.length > 0 ? [{ regionId: { in: accessibleRegionIds } }] : [])
     ]
   };
@@ -183,11 +184,14 @@ async function buildRegionFilter(user: { id: string; roles: string[] }) {
 
 /**
  * Validates a user can view a specific announcement.
- * Global announcements (no region) are open to all.
- * Region-targeted announcements are restricted to users who have access to that region.
+ * Global announcements (no region) and public announcements are open to all.
+ * Region-targeted portal announcements are restricted to users who have access to that region.
  */
-async function ensureAnnouncementViewAccess(announcement: { regionId: string | null }, user: { id: string; roles: string[] }) {
-  if (!announcement.regionId) return; // global announcement, open to all
+async function ensureAnnouncementViewAccess(
+  announcement: { regionId: string | null; isPublic: boolean },
+  user: { id: string; roles: string[] }
+) {
+  if (!announcement.regionId || announcement.isPublic) return; // open to all
 
   const accessibleRegionIds = await getUserAccessibleRegionIds(user);
 
@@ -245,28 +249,30 @@ export async function listPublishedAnnouncements(query: ListAnnouncementsQuery, 
 }
 
 export async function listPublicAnnouncements(query: ListPublicAnnouncementsQuery) {
-  const now = new Date();
-  const fourteenDaysLater = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+  // Same rule as the website's getDeadlineInfo: a deadline is a date saved as midnight UTC, open through
+  // that whole day, and "closing soon" starts 30 days before it.
+  const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
+  const closingSoonLimit = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   let deadlineCondition: any = undefined;
   if (query.deadlineStatus === 'closing_soon') {
     deadlineCondition = {
       deadline: {
-        gte: now,
-        lte: fourteenDaysLater
+        gte: today,
+        lte: closingSoonLimit
       }
     };
   } else if (query.deadlineStatus === 'open') {
     deadlineCondition = {
       OR: [
         { isRollingDeadline: true },
-        { deadline: { gte: now } },
+        { deadline: { gte: today } },
         { deadline: null, isRollingDeadline: false }
       ]
     };
   } else if (query.deadlineStatus === 'future') {
     deadlineCondition = {
-      deadline: { gt: fourteenDaysLater }
+      deadline: { gt: closingSoonLimit }
     };
   } else if (query.deadlineStatus === 'rolling') {
     deadlineCondition = {
@@ -279,7 +285,7 @@ export async function listPublicAnnouncements(query: ListPublicAnnouncementsQuer
         {
           AND: [
             { isRollingDeadline: false },
-            { deadline: { lt: now } }
+            { deadline: { lt: today } }
           ]
         }
       ]
@@ -391,6 +397,7 @@ export async function listAdminAnnouncements(
     const regId = profile?.regionId ?? null;
     filter.OR = [
       { regionId: null },
+      { isPublic: true },
       ...(regId ? [{ regionId: regId }] : []),
       { createdByUserId: user.id }
     ];

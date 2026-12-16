@@ -1050,3 +1050,31 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 ### Frontend
 - `lib/contact.ts` added with `CONTACT_EMAIL`, replacing every hard-coded address and `NEXT_PUBLIC_ADMIN_CONTACT_EMAIL`. Session cache key is now `gaza1st_session_user`.
 - Partnership wording removed from scholarships, processes and the announcement templates.
+
+## 2026-12-16 - University Lists Show Every University
+
+### Backend
+- `config.service.ts` `listUniversities` (`GET /api/config/universities`): removed the 50-row limit. Dropdowns load this list once and search inside it, so universities after the first 50 names could not be found. Response shape is unchanged.
+- Tests: `tests/university-list.test.ts`.
+
+### Frontend (branch `fix/incomplete-lists`)
+- `lib/fetchAllPages.ts` loads every page of a paged endpoint. Used by the mentor pickers (admin and regional offers and queries, approved volunteers only), mentor offers and students, and every student offers list.
+- `paginationFrom` in `lib/apiAdapters.ts` reads page info from the nested `/api/admin/offers` response. The admin and regional offer screens read it from the wrong level, so they never showed a second page.
+- Regional students and volunteers are paged and searched on the server (`components/shared/PaginationBar.tsx`); regional offer search also runs on the server.
+- `useUrlSelector` takes an optional `loadMissing`, so a linked offer opens even when it is not on the loaded page.
+- The notification dropdown has a "Show older" button.
+
+## 2026-12-16 - Public Posts Can Have A Region
+
+### Backend
+- `announcement.service.ts`: a public post's region only describes it. `buildRegionFilter`, `ensureAnnouncementViewAccess` and the regional admin list let everyone see public posts whatever their region. Portal-only regional posts are still restricted.
+- `applyBloggerConstraints` no longer clears `regionId`, so mentors who publish can set a region. Their posts are still always public.
+- Tests: `tests/announcement-region.test.ts`.
+
+### Frontend (branch `fix/incomplete-lists`)
+- `AnnouncementsManager`: the region picker also shows for public posts (empty means all regions), and the badge names the region. Scholarships now save their associated university; before, only university processes did.
+- Mentor offers: the details panel sits beside the list on wide screens again.
+- `AnnouncementsManager`: a Regional (Portal) post cannot be saved without a region; before, it was saved as global.
+- `getDeadlineInfo` in `lib/scholarshipConstants.ts` replaces `getDeadlineDisplay` and is the only rule for scholarship deadlines (label, badge, count, filters). Open through the whole deadline day (UTC), closed automatically afterwards, and never "closing soon" when closed, paused or opening soon.
+- "Closing soon" now starts 30 days before the deadline (was 14), on the website and in the `deadlineStatus` query of `GET /api/announcements/public`, which also counts whole UTC days now.
+- `getApplyLink` hides the Apply button of closed scholarships on the public pages and the portal detail page. The Open filter lists only scholarships taking applications (not paused or opening soon).
