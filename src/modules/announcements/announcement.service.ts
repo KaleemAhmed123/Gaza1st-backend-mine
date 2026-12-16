@@ -249,28 +249,30 @@ export async function listPublishedAnnouncements(query: ListAnnouncementsQuery, 
 }
 
 export async function listPublicAnnouncements(query: ListPublicAnnouncementsQuery) {
-  const now = new Date();
-  const fourteenDaysLater = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+  // Same rule as the website's getDeadlineInfo: a deadline is a date saved as midnight UTC, open through
+  // that whole day, and "closing soon" starts 30 days before it.
+  const today = new Date(new Date().setUTCHours(0, 0, 0, 0));
+  const closingSoonLimit = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   let deadlineCondition: any = undefined;
   if (query.deadlineStatus === 'closing_soon') {
     deadlineCondition = {
       deadline: {
-        gte: now,
-        lte: fourteenDaysLater
+        gte: today,
+        lte: closingSoonLimit
       }
     };
   } else if (query.deadlineStatus === 'open') {
     deadlineCondition = {
       OR: [
         { isRollingDeadline: true },
-        { deadline: { gte: now } },
+        { deadline: { gte: today } },
         { deadline: null, isRollingDeadline: false }
       ]
     };
   } else if (query.deadlineStatus === 'future') {
     deadlineCondition = {
-      deadline: { gt: fourteenDaysLater }
+      deadline: { gt: closingSoonLimit }
     };
   } else if (query.deadlineStatus === 'rolling') {
     deadlineCondition = {
@@ -283,7 +285,7 @@ export async function listPublicAnnouncements(query: ListPublicAnnouncementsQuer
         {
           AND: [
             { isRollingDeadline: false },
-            { deadline: { lt: now } }
+            { deadline: { lt: today } }
           ]
         }
       ]

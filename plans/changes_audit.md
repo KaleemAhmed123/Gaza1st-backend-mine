@@ -1076,3 +1076,5 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - Mentor offers: the details panel sits beside the list on wide screens again.
 - `AnnouncementsManager`: a Regional (Portal) post cannot be saved without a region; before, it was saved as global.
 - `getDeadlineInfo` in `lib/scholarshipConstants.ts` replaces `getDeadlineDisplay` and is the only rule for scholarship deadlines (label, badge, count, filters). Open through the whole deadline day (UTC), closed automatically afterwards, and never "closing soon" when closed, paused or opening soon.
+- "Closing soon" now starts 30 days before the deadline (was 14), on the website and in the `deadlineStatus` query of `GET /api/announcements/public`, which also counts whole UTC days now.
+- `getApplyLink` hides the Apply button of closed scholarships on the public pages and the portal detail page. The Open filter lists only scholarships taking applications (not paused or opening soon).
