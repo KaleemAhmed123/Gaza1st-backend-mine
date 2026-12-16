@@ -60,7 +60,7 @@
 | Fundraising campaign management | Problem statement mentions funding initiatives, but SRS requires calculations, not campaign tooling. | When fundraising workflows are specified |
 | Full case-management pipeline | Problem statement is broader than SRS MVP. | When requirements expand |
 | Analytics/data warehouse | CSV exports and grids are enough for MVP. | After operational data accumulates |
-| Multi-organization support | Not in SRS. | Only if Gaza40+ requests partner workflows |
+| Multi-organization support | Not in SRS. | Only if Gaza1st requests partner workflows |
 | Native mobile app | SRS requires responsive web, not native apps. | If web access fails real users |
 
 ## Build Order Recommendation

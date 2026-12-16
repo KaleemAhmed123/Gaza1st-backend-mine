@@ -17,7 +17,7 @@
   </defs>
 
   <rect class="bg" width="1550" height="1160"/>
-  <text x="40" y="42" class="title">Gaza40+ Database ERD, Simplified Target Schema</text>
+  <text x="40" y="42" class="title">Gaza1st Database ERD, Simplified Target Schema</text>
   <text x="40" y="64" class="note">Grouped by business area. Region stays as configurable master data because it owns relationships and access rules.</text>
 
   <rect x="40" y="95" width="430" height="330" class="group"/>

@@ -23,8 +23,8 @@ export const createConfigOptionSchema = z.object({
 export const updateConfigOptionSchema = createConfigOptionSchema.partial();
 
 export const createRegionSchema = z.object({
-  code: z.string().min(1),
-  name: z.string().min(1),
+  code: z.string().trim().min(1),
+  name: z.string().trim().min(1),
   isActive: z.boolean().optional()
 });
 

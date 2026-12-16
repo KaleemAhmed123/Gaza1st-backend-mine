@@ -85,7 +85,7 @@ const baseTemplate = (content: string, title: string) => `
 <body>
   <div class="container">
     <div class="header">
-      <img src="cid:gaza40logo" alt="Gaza1st Logo" style="max-height: 60px; display: block; margin: 0 auto;" />
+      <img src="cid:gaza1stlogo" alt="Gaza1st Logo" style="max-height: 60px; display: block; margin: 0 auto;" />
     </div>
     <div class="content">
       ${content}

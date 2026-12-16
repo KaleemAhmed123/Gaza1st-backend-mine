@@ -1,6 +1,8 @@
 import { DocumentStatus, ProfileStatus } from "@prisma/client";
+import { env } from "../../../config/env";
 import { prisma } from "../../../db/prisma";
 import { recordAuditLog } from "../../../shared/audit";
+import { CONTACT_EMAIL } from "../../../shared/contact";
 import { sendEmailBestEffort } from "../../../shared/email";
 import { ApiError } from "../../../shared/http";
 import { appEmitter, AppEvents } from "../../../shared/events";
@@ -184,8 +186,7 @@ export async function reviewStudentProfile(input: {
 
   // Notify the student by email
   if (profile.user) {
-    const frontendUrl = process.env.FRONTEND_URL ?? "https://app.gaza40.org";
-    const adminEmail = process.env.ADMIN_CONTACT_EMAIL ?? "admin@gaza40.org";
+    const frontendUrl = env.FRONTEND_URL;
 
     switch (input.status) {
       case ProfileStatus.approved:
@@ -201,7 +202,7 @@ export async function reviewStudentProfile(input: {
         void sendEmailBestEffort({
           to: [profile.user.email],
           subject: "Update on your Gaza1st profile review",
-          text: `Hi ${profile.user.fullName},\n\nThank you for submitting your Gaza1st onboarding profile. Unfortunately, after review, we were unable to approve your profile at this time.${reasonSection}\nIf you have questions or would like to appeal this decision, please contact us at ${adminEmail}.\n\nBest regards,\nThe Gaza1st Team`
+          text: `Hi ${profile.user.fullName},\n\nThank you for submitting your Gaza1st onboarding profile. Unfortunately, after review, we were unable to approve your profile at this time.${reasonSection}\nIf you have questions or would like to appeal this decision, please contact us at ${CONTACT_EMAIL}.\n\nBest regards,\nThe Gaza1st Team`
         });
         break;
 

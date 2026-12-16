@@ -129,7 +129,37 @@ export async function deactivateConfigOption(id: string) {
   });
 }
 
+/**
+ * Names and codes are unique across hidden regions too: soft-deleted ones, and ones saved without a
+ * `deletedAt` field, which `deletedAt: null` does not match on MongoDB. Adding one of those again
+ * brings it back under the same id, so its universities and offers return with it.
+ */
 export async function createRegion(input: CreateRegionInput) {
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const [all, listed] = await Promise.all([prisma.region.findMany(), listAllRegions()]);
+
+  const duplicate = listed.find((r) => same(r.name, input.name) || same(r.code, input.code));
+  if (duplicate) {
+    throw new ApiError(409, `Region "${duplicate.name}" (${duplicate.code}) already exists`);
+  }
+
+  // Everything that still matches is hidden. Only a name match is the same country.
+  const hidden = all.find((r) => same(r.name, input.name));
+  const codeOwner = all.find((r) => r.id !== hidden?.id && same(r.code, input.code));
+  if (codeOwner) {
+    throw new ApiError(
+      409,
+      `Code "${input.code}" belongs to the deleted region "${codeOwner.name}". Use another code, or add "${codeOwner.name}" again to bring it back.`
+    );
+  }
+
+  if (hidden) {
+    return prisma.region.update({
+      where: { id: hidden.id },
+      data: { code: input.code, name: input.name, isActive: input.isActive ?? true, deletedAt: null }
+    });
+  }
+
   return prisma.region.create({
     data: {
       code: input.code,

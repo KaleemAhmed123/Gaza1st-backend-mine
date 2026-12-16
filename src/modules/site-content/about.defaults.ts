@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "../../shared/contact";
 import type { AboutDocument } from "./about.validation";
 
 /**
@@ -88,7 +89,7 @@ export const DEFAULT_ABOUT_DOCUMENT: AboutDocument = {
       title: "Get involved",
       body: "Whether you are a student, a volunteer or a supporter, we would like to hear from you.",
       buttonLabel: "Get in touch",
-      buttonHref: "mailto:hello@example.org"
+      buttonHref: `mailto:${CONTACT_EMAIL}`
     }
   ]
 };

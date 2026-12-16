@@ -1,4 +1,4 @@
-# CLAUDE.md — Gaza40+ Backend
+# CLAUDE.md — Gaza1st Backend
 
 Authoritative entry point for AI agents working in this repository. Read this first, then load the
 narrower doc/skill relevant to your task. When code and docs disagree, **code wins** — fix the doc.
@@ -7,7 +7,7 @@ narrower doc/skill relevant to your task. When code and docs disagree, **code wi
 
 ## 1. What this is
 
-Gaza40+ is a humanitarian platform that helps students in Gaza get their university offers and
+Gaza1st is a humanitarian platform that helps students in Gaza get their university offers and
 scholarships processed, reviewed, and funded by a network of mentors and regional/master admins.
 
 **This repository is the backend API only.** It is one half of a two-repo system:
@@ -240,7 +240,7 @@ Full detail: `documentation/auth-rbac.md` and the `gaza40plus-rbac` skill.
 - **Discuss before large decisions.** Surface options + a recommendation for tech/library/architecture/naming choices rather than silently deciding. Use a `tech-lead-pushback` mindset when a choice has real product/security/maintainability/cost impact.
 - **Scope discipline.** MVP is the target; don't over-engineer or drift from `vision/requirements.md`. Label anything beyond the SRS as a risk / future / optional item.
 - **Change audit.** After changing code, append to `plans/changes_audit.md` in the same turn: files/APIs/functions/middleware/schemas changed and key decisions (names & behavior, not code snippets). Keep it chronological.
-- **Postman.** After changing routes/payloads/responses/auth, update `Gaza40+ API.postman_collection.json` — prefer editing `scripts/update-postman-collection.ps1` and regenerating over hand-editing the JSON. (Note: the collection currently lives in the frontend repo root.)
+- **Postman.** After changing routes/payloads/responses/auth, update `Gaza1st API.postman_collection.json` — prefer editing `scripts/update-postman-collection.ps1` and regenerating over hand-editing the JSON. (Note: the collection currently lives in the frontend repo root.)
 - **Testing focus** (when adding tests): eligibility, consent, review locks, financial calculations, RBAC, regional isolation, uploads. Add regression tests for fixed bugs where practical.
 
 ---

@@ -1,6 +1,6 @@
 # System Overview (both repos)
 
-Gaza40+ is a **two-repo** system. Use this to decide *where a bug or change belongs* before diving in.
+Gaza1st is a **two-repo** system. Use this to decide *where a bug or change belongs* before diving in.
 
 ```
 Browser
@@ -41,6 +41,6 @@ Next.js 16 / React 19                        Express + Prisma + MongoDB
 
 ## API reference
 
-The Postman collection `Gaza40+ API.postman_collection.json` (currently in the frontend repo root) is
+The Postman collection `Gaza1st API.postman_collection.json` (currently in the frontend repo root) is
 the endpoint reference. Regenerate it via `scripts/update-postman-collection.ps1` after route/payload
 changes (see `CLAUDE.md` §10).

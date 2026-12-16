@@ -469,7 +469,7 @@ These documents define the initial planning baseline and keep the work anchored 
 
 ### Developer Testing Updated
 
-- Updated `Gaza40+ API.postman_collection.json` for easier developer testing.
+- Updated `Gaza1st API.postman_collection.json` for easier developer testing.
 - Added role-specific auth requests that capture httpOnly auth cookies into collection variables.
 - Organized new grid requests into `13 Admin Students Grid` and `14 Admin Volunteers Grid`.
 - Expanded `07 Admin Offer Review` with current filters, summaries, pagination, and review actions.
@@ -618,7 +618,7 @@ These documents define the initial planning baseline and keep the work anchored 
 
 ### Developer Testing Updated
 
-- Added a detailed collection-level testing story to `Gaza40+ API.postman_collection.json`.
+- Added a detailed collection-level testing story to `Gaza1st API.postman_collection.json`.
 - Updated `scripts/update-postman-collection.ps1` so the collection overview survives future regeneration.
 - The guide now gives a numbered API execution order from health checks through auth, profile, admin review, offers, revisions, queries, announcements, grids, dashboards, audit logs, auth recovery, and negative security tests.
 
@@ -1037,3 +1037,16 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 
 ### Fix: story media fails closed
 - `stories.service.ts`: every step that hides story images now runs before the story write (removed body ids and replaced photo on update, all media on delete, unpublish, and consent changes that cannot show photos), so a failure can only leave an image wrongly hidden, never public. Publishing and granting photo consent still sync after the write. The photo and body images are changed in one `setManyMediaPublic` call. A missing `bodyMediaIds` on older documents is read as `[]`.
+
+## 2026-12-16 - Hidden Regions Can Be Added Again, One Contact Address, Gaza1st Naming
+
+### Backend
+- `config.service.ts` `createRegion`: adding a region whose name matches a hidden one (soft-deleted, or saved without a `deletedAt` field) brings it back under the same id. A listed duplicate, or a code held by a different hidden region, answers 409 with a message naming that region. `createRegionSchema` trims `code` and `name`.
+- `csv-import.service.ts`: region rows go through `createRegion`; university rows are saved with `deletedAt: null`, so imported rows show up in the lists.
+- `shared/contact.ts` added with `CONTACT_EMAIL`; used by the profile-rejected email and the default About page button. `ADMIN_CONTACT_EMAIL` is no longer read. Profile review emails link to `env.FRONTEND_URL`.
+- Product name changed from the old name to Gaza1st in docs, scripts, the email logo id, the package name and the Postman collection (file renamed). Repo, server, database, bucket and container names are unchanged.
+- Tests: `tests/region-restore.test.ts`.
+
+### Frontend
+- `lib/contact.ts` added with `CONTACT_EMAIL`, replacing every hard-coded address and `NEXT_PUBLIC_ADMIN_CONTACT_EMAIL`. Session cache key is now `gaza1st_session_user`.
+- Partnership wording removed from scholarships, processes and the announcement templates.
