@@ -1078,3 +1078,9 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - `getDeadlineInfo` in `lib/scholarshipConstants.ts` replaces `getDeadlineDisplay` and is the only rule for scholarship deadlines (label, badge, count, filters). Open through the whole deadline day (UTC), closed automatically afterwards, and never "closing soon" when closed, paused or opening soon.
 - "Closing soon" now starts 30 days before the deadline (was 14), on the website and in the `deadlineStatus` query of `GET /api/announcements/public`, which also counts whole UTC days now.
 - `getApplyLink` hides the Apply button of closed scholarships on the public pages and the portal detail page. The Open filter lists only scholarships taking applications (not paused or opening soon).
+
+## 2026-12-20 - Emails Use The New Logo
+
+### Backend (branch `fix/email-logo`)
+- `LOGO.png` (repo root) replaced with the new Gaza1st logo, a copy of the frontend's `public/LOGO.png` (light version, for the dark email header). The 2026-12-11 redesign changed the logo only in the frontend, so every email (verification, welcome, password reset, reviews, offers, queries, chat, regional admin invites) still attached the old emblem.
+- `email.ts`: comment saying the file must be replaced whenever the frontend logo changes.
