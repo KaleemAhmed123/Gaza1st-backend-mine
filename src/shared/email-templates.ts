@@ -1,13 +1,15 @@
 import { env } from "../config/env";
 
+// The website's palette (frontend src/lib/theme.config.ts): change both together.
 export const TEMPLATE_COLORS = {
-  primary: "#115e59", // teal-800
-  secondary: "#0d9488", // teal-500
-  text: "#1f2937",
-  textLight: "#4b5563",
-  background: "#f3f4f6",
+  primary: "#582F31", // maroon: header, buttons
+  secondary: "#D7BEA7", // tan
+  secondaryContainer: "#efe1d3", // light tan panels
+  text: "#1a1112",
+  textLight: "#4f4142",
+  background: "#f7f1ec",
   white: "#ffffff",
-  border: "#e5e7eb"
+  border: "#eadfd7"
 };
 
 // Base Layout for all emails
@@ -180,16 +182,16 @@ export const emailTemplates = {
     let credentialsHtml = '';
     if (temporaryPassword) {
       credentialsHtml = `
-        <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin: 20px 0;">
+        <div style="background-color: ${TEMPLATE_COLORS.secondaryContainer}; border: 1px solid ${TEMPLATE_COLORS.secondary}; border-radius: 8px; padding: 16px; margin: 20px 0;">
           <p style="margin: 0 0 12px 0; font-weight: bold; color: ${TEMPLATE_COLORS.primary};">🔑 Your Login Credentials</p>
           <table style="width: 100%; border-collapse: collapse;">
             <tr>
               <td style="padding: 6px 0; font-weight: bold; color: ${TEMPLATE_COLORS.textLight}; width: 100px;">Email:</td>
-              <td style="padding: 6px 0;"><code style="background: #e5e7eb; padding: 2px 8px; border-radius: 4px;">${email}</code></td>
+              <td style="padding: 6px 0;"><code style="background: ${TEMPLATE_COLORS.white}; padding: 2px 8px; border-radius: 4px;">${email}</code></td>
             </tr>
             <tr>
               <td style="padding: 6px 0; font-weight: bold; color: ${TEMPLATE_COLORS.textLight};">Password:</td>
-              <td style="padding: 6px 0;"><code style="background: #e5e7eb; padding: 2px 8px; border-radius: 4px;">${temporaryPassword}</code></td>
+              <td style="padding: 6px 0;"><code style="background: ${TEMPLATE_COLORS.white}; padding: 2px 8px; border-radius: 4px;">${temporaryPassword}</code></td>
             </tr>
             ${regionName ? `<tr>
               <td style="padding: 6px 0; font-weight: bold; color: ${TEMPLATE_COLORS.textLight};">Region:</td>

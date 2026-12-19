@@ -1084,3 +1084,4 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 ### Backend (branch `fix/email-logo`)
 - `LOGO.png` (repo root) replaced with the new Gaza1st logo, a copy of the frontend's `public/LOGO.png` (light version, for the dark email header). The 2026-12-11 redesign changed the logo only in the frontend, so every email (verification, welcome, password reset, reviews, offers, queries, chat, regional admin invites) still attached the old emblem.
 - `email.ts`: comment saying the file must be replaced whenever the frontend logo changes.
+- `email-templates.ts`: `TEMPLATE_COLORS` now uses the website palette from the frontend's `src/lib/theme.config.ts` (maroon `#582F31` header and buttons, tan accents, warm text, background and borders) instead of the old teal and grey. The regional admin credentials box is light tan instead of green. Every colour in the emails now comes from `TEMPLATE_COLORS`.
