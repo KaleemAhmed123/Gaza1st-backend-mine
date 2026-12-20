@@ -1089,6 +1089,12 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - `query.service.ts`: `notifyAssignee` and `notifyStudent` take the recipient (`EmailRecipient`: email and full name) and greet them by name; before, they said "Hello Mentor," and "Hello Student,". `createQuery` keeps the auto-assignee's name (`autoAssignee`), and every assignee lookup selects `fullName`. The new-query and escalation emails to admins say "Hello," (was "Hello Admin," / "Hello Regional Admin,").
 - Tests: `tests/email-greeting.test.ts`.
 
+## 2026-12-20 - Announcement Deadline Validation
+
+### Backend (branch `fix/announcement-deadline-validation`)
+- `announcement.validation.ts`: `deadline` (create and update) must be a real date with a UTC year from 2000 to 2100; anything else is a 400 "Deadline must be a real date between the years 2000 and 2100" (in `error.fields`). Before, any string was turned into a Date: a typo in the date picker's year (82027) and unparseable text reached Prisma, which cannot store them, and the request failed with a 500 "Internal server error" (seen in production on 2026-12-20, three failed publishes of an Italy scholarship).
+- Tests: `tests/announcement-deadline.test.ts`.
+
 ## 2026-12-20 - Bad Input No Longer Causes 500s (Production Logs Of 2026-12-18)
 
 ### Backend (branch `fix/prisma-bad-input-500s`)

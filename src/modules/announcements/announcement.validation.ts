@@ -38,6 +38,17 @@ export const listAdminAnnouncementsQuerySchema = z.object({
     .transform((value) => (value === undefined ? undefined : value === "true"))
 });
 
+// A deadline must be a real date in a sensible range. The date picker accepts years up to 275760, so
+// one extra digit (82027) reached the database, which cannot store it, and the save failed with a 500.
+const deadlineSchema = z
+  .string()
+  .nullable()
+  .optional()
+  .transform((value) => (value ? new Date(value) : null))
+  .refine((date) => date === null || (!Number.isNaN(date.getTime()) && date.getUTCFullYear() >= 2000 && date.getUTCFullYear() <= 2100), {
+    message: "Deadline must be a real date between the years 2000 and 2100"
+  });
+
 export const createAnnouncementSchema = z.object({
   title: z.string().min(3).max(180),
   body: richTextBody(500_000),
@@ -54,7 +65,7 @@ export const createAnnouncementSchema = z.object({
   subjects: z.array(z.string().min(1).max(100)).max(200).optional(),
   fundingType: z.string().nullable().optional(),
   scholarshipStatus: z.string().nullable().optional(),
-  deadline: z.string().nullable().optional().transform(v => (v ? new Date(v) : null)),
+  deadline: deadlineSchema,
   isRollingDeadline: z.boolean().optional(),
   provider: z.string().max(200).nullable().optional(),
   officialUrl: z.string().max(2000).nullable().optional(),
