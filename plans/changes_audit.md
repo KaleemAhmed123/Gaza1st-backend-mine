@@ -1095,6 +1095,10 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - `announcement.validation.ts`: `deadline` (create and update) must be a real date with a UTC year from 2000 to 2100; anything else is a 400 "Deadline must be a real date between the years 2000 and 2100" (in `error.fields`). Before, any string was turned into a Date: a typo in the date picker's year (82027) and unparseable text reached Prisma, which cannot store them, and the request failed with a 500 "Internal server error" (seen in production on 2026-12-20, three failed publishes of an Italy scholarship).
 - Tests: `tests/announcement-deadline.test.ts`.
 
+### Frontend (branch `fix/scholarship-form-and-official-link`)
+- `AnnouncementsManager`: the deadline input has `min`/`max` 2000-01-01 to 2100-12-31 and `validate` checks the year; the PDF guide must be a PDF of at most 5 MB (same limit as the backend upload) before anything is saved; a note beside the Publish button points to field errors above. After a successful save the form switches to editing that post, so if the guide upload then fails the error says the post was saved and Update retries (PATCH) instead of creating a duplicate. Server field errors (`error.fields`) are shown via `apiErrorMessage`.
+- `PublishedAnnouncementDetail` (portal announcement page for every role): "Official Webpage" button for `officialUrl`; before, only the public `/scholarships/[id]` page showed it.
+
 ## 2026-12-20 - Bad Input No Longer Causes 500s (Production Logs Of 2026-12-18)
 
 ### Backend (branch `fix/prisma-bad-input-500s`)
