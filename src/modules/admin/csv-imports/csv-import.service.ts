@@ -2,6 +2,7 @@ import { prisma } from "../../../db/prisma";
 import { parse } from "csv-parse/sync";
 import { ApiError } from "../../../shared/http";
 import { createRegion } from "../../config/config.service";
+import { escapeRegex } from "../../../shared/search";
 
 export type CsvImportResult = {
   name: string;
@@ -84,8 +85,8 @@ async function importUniversityRow(row: string[]): Promise<CsvImportResult> {
   }
 
   const regionMatches = [
-    regionName ? { name: { equals: regionName, mode: "insensitive" as const } } : null,
-    regionCode ? { code: { equals: regionCode, mode: "insensitive" as const } } : null
+    regionName ? { name: { equals: escapeRegex(regionName), mode: "insensitive" as const } } : null,
+    regionCode ? { code: { equals: escapeRegex(regionCode), mode: "insensitive" as const } } : null
   ].filter((match): match is NonNullable<typeof match> => match !== null);
 
   const region = await prisma.region.findFirst({ where: { OR: regionMatches } });
@@ -95,7 +96,7 @@ async function importUniversityRow(row: string[]): Promise<CsvImportResult> {
   }
 
   const existing = await prisma.university.findFirst({
-    where: { regionId: region.id, name: { equals: name, mode: "insensitive" } }
+    where: { regionId: region.id, name: { equals: escapeRegex(name), mode: "insensitive" } }
   });
 
   if (existing) {

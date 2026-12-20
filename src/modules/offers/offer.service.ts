@@ -16,6 +16,7 @@ import {
 } from "./offer-financial";
 import type { listAdminOffersQuerySchema, offerInputSchema, reviewOfferSchema } from "./offer.validation";
 import type { z } from "zod";
+import { escapeRegex } from "../../shared/search";
 
 type OfferInput = z.infer<typeof offerInputSchema>;
 type ListAdminOffersQuery = z.infer<typeof listAdminOffersQuerySchema>;
@@ -243,7 +244,7 @@ async function resolveOfferRegionAndUniversity(
       deletedAt: null,
       ...(input.regionId
         ? { id: input.regionId }
-        : { name: { equals: input.universityCountry, mode: "insensitive" } })
+        : { name: { equals: escapeRegex(input.universityCountry ?? ""), mode: "insensitive" } })
     }
   });
 
@@ -847,21 +848,21 @@ function buildAdminOfferWhere(query: ListAdminOffersQuery, scope: AdminOfferScop
     deletedAt: null,
     ...(query.status ? { reviewStatus: query.status } : {}),
     ...(query.regionId ? { regionId: query.regionId } : {}),
-    ...(query.offerType ? { offerType: { equals: query.offerType, mode: "insensitive" } } : {}),
+    ...(query.offerType ? { offerType: { equals: escapeRegex(query.offerType), mode: "insensitive" } } : {}),
     ...(query.universityName
-      ? { universityName: { contains: query.universityName, mode: "insensitive" } }
+      ? { universityName: { contains: escapeRegex(query.universityName), mode: "insensitive" } }
       : {}),
-    ...(query.courseField ? { courseField: { equals: query.courseField, mode: "insensitive" } } : {}),
-    ...(query.courseLevel ? { courseLevel: { equals: query.courseLevel, mode: "insensitive" } } : {}),
+    ...(query.courseField ? { courseField: { equals: escapeRegex(query.courseField), mode: "insensitive" } } : {}),
+    ...(query.courseLevel ? { courseLevel: { equals: escapeRegex(query.courseLevel), mode: "insensitive" } } : {}),
     ...(query.hasScholarship === undefined ? {} : { hasScholarship: query.hasScholarship }),
     ...(query.search
       ? {
         OR: [
-          { universityName: { contains: query.search, mode: "insensitive" } },
-          { courseName: { contains: query.search, mode: "insensitive" } },
-          { courseField: { contains: query.search, mode: "insensitive" } },
-          { student: { fullName: { contains: query.search, mode: "insensitive" } } },
-          { student: { email: { contains: query.search, mode: "insensitive" } } }
+          { universityName: { contains: escapeRegex(query.search), mode: "insensitive" } },
+          { courseName: { contains: escapeRegex(query.search), mode: "insensitive" } },
+          { courseField: { contains: escapeRegex(query.search), mode: "insensitive" } },
+          { student: { fullName: { contains: escapeRegex(query.search), mode: "insensitive" } } },
+          { student: { email: { contains: escapeRegex(query.search), mode: "insensitive" } } }
         ]
       }
       : {}),

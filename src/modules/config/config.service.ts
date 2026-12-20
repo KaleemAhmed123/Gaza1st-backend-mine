@@ -11,6 +11,7 @@ import type {
   updateUniversitySchema
 } from "./config.validation";
 import type { z } from "zod";
+import { escapeRegex } from "../../shared/search";
 
 type CreateConfigOptionInput = z.infer<typeof createConfigOptionSchema>;
 type UpdateConfigOptionInput = z.infer<typeof updateConfigOptionSchema>;
@@ -56,7 +57,7 @@ export async function listUniversities(query: ListUniversitiesQuery) {
       deletedAt: null,
       region: { isActive: true, deletedAt: null },
       ...(query.regionId ? { regionId: query.regionId } : {}),
-      ...(query.search ? { name: { contains: query.search, mode: "insensitive" } } : {})
+      ...(query.search ? { name: { contains: escapeRegex(query.search), mode: "insensitive" } } : {})
     },
     include: { region: true },
     orderBy: { name: "asc" }
@@ -68,7 +69,7 @@ export async function listAllUniversities(query: ListUniversitiesQuery) {
     where: {
       deletedAt: null,
       ...(query.regionId ? { regionId: query.regionId } : {}),
-      ...(query.search ? { name: { contains: query.search, mode: "insensitive" } } : {})
+      ...(query.search ? { name: { contains: escapeRegex(query.search), mode: "insensitive" } } : {})
     },
     include: { region: true },
     orderBy: [{ isActive: "desc" }, { name: "asc" }]

@@ -3,6 +3,8 @@ import { Server as HttpServer } from "http";
 import { verifyAccessToken } from "../auth/token";
 import { prisma } from "../../db/prisma";
 import { env } from "../../config/env";
+import { ApiError } from "../../shared/http";
+import { markConversationRead } from "./chat.service";
 import crypto from "crypto";
 
 export let io: Server;
@@ -166,22 +168,24 @@ export function initSocket(server: HttpServer) {
       });
     });
 
-    socket.on("mark_read", async (data: { conversationId: string }) => {
+    socket.on("mark_read", async (data: { conversationId?: unknown } | undefined) => {
       try {
-        const now = new Date();
-        await prisma.conversationMember.update({
-          where: { conversationId_userId: { conversationId: data.conversationId, userId: user.id } },
-          data: { lastReadAt: now }
-        });
-        
+        const lastReadAt = await markConversationRead(data?.conversationId, user);
+        if (!lastReadAt) return;
+
         // Broadcast that this user read the chat up to this point
-        io.to(`conv_${data.conversationId}`).emit("members_read_updated", {
-          conversationId: data.conversationId,
+        io.to(`conv_${data!.conversationId}`).emit("members_read_updated", {
+          conversationId: data!.conversationId,
           userId: user.id,
-          lastReadAt: now
+          lastReadAt
         });
       } catch (err) {
+        if (err instanceof ApiError) {
+          socket.emit("error", { message: err.message });
+          return;
+        }
         console.error("[Socket] mark_read error:", err);
+        socket.emit("error", { message: "Failed to mark conversation as read" });
       }
     });
 

@@ -6,6 +6,7 @@ import { toCsv } from "../../../shared/csv";
 import { ApiError } from "../../../shared/http";
 import { getAdminScope, type AdminScope } from "../../../shared/auth-scope";
 import type { ListAdminStudentsQuery } from "./admin-student-grid.validation";
+import { escapeRegex } from "../../../shared/search";
 
 function addCount(summary: Record<string, number>, key?: string | null) {
   if (!key) {
@@ -20,15 +21,17 @@ function buildSearchWhere(search?: string): Prisma.UserWhereInput {
     return {};
   }
 
+  const term = escapeRegex(search);
+
   return {
     OR: [
-      { fullName: { contains: search, mode: "insensitive" } },
-      { email: { contains: search, mode: "insensitive" } },
-      { phone: { contains: search, mode: "insensitive" } },
+      { fullName: { contains: term, mode: "insensitive" } },
+      { email: { contains: term, mode: "insensitive" } },
+      { phone: { contains: term, mode: "insensitive" } },
       {
         studentProfile: {
           is: {
-            fullNameEnglish: { contains: search, mode: "insensitive" }
+            fullNameEnglish: { contains: term, mode: "insensitive" }
           }
         }
       }
