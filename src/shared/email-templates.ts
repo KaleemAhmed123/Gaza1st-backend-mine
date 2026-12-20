@@ -134,8 +134,9 @@ export const emailTemplates = {
     return baseTemplate(content, "Password Reset - Gaza1st");
   },
 
-  // Generic Notification (Group Assignment, Queries, Offers)
-  notification: (name: string, title: string, message: string, actionUrl?: string, actionText?: string) => {
+  // Generic Notification (Group Assignment, Queries, Offers).
+  // name: the recipient's full name, or null for an email sent to a group (greets with "Hello,").
+  notification: (name: string | null, title: string, message: string, actionUrl?: string, actionText?: string) => {
     let actionHtml = '';
     if (actionUrl && actionText) {
       actionHtml = `
@@ -147,7 +148,7 @@ export const emailTemplates = {
 
     const content = `
       <h2>${title}</h2>
-      <p>Hello ${name},</p>
+      <p>${name ? `Hello ${name},` : "Hello,"}</p>
       <p>${message}</p>
       ${actionHtml}
     `;
@@ -158,7 +159,7 @@ export const emailTemplates = {
   adminNewVolunteer: (volunteerName: string, volunteerEmail: string) => {
     const content = `
       <h2>New Volunteer Signup</h2>
-      <p>Hello Admin,</p>
+      <p>Hello,</p>
       <p>A new volunteer has signed up on the Gaza1st platform.</p>
       <table class="data-table">
         <tr>
