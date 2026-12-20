@@ -1088,3 +1088,13 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - Email greetings. `emailTemplates.notification` takes `name: string | null`; null greets with "Hello," and is used for one email shared by several admins. `adminNewVolunteer` also says "Hello," (was "Hello Admin,").
 - `query.service.ts`: `notifyAssignee` and `notifyStudent` take the recipient (`EmailRecipient`: email and full name) and greet them by name; before, they said "Hello Mentor," and "Hello Student,". `createQuery` keeps the auto-assignee's name (`autoAssignee`), and every assignee lookup selects `fullName`. The new-query and escalation emails to admins say "Hello," (was "Hello Admin," / "Hello Regional Admin,").
 - Tests: `tests/email-greeting.test.ts`.
+
+## 2026-12-20 - Bad Input No Longer Causes 500s (Production Logs Of 2026-12-18)
+
+### Backend (branch `fix/prisma-bad-input-500s`)
+- University search (`GET /api/universities/search`). Prisma's MongoDB connector sends `contains` to the server as an unescaped regex, so a name with an unbalanced bracket ("Roma Tre University (Uni", "Università degli Studi Roma Tre)") failed with P2010 and returned 500, and "." or "*" acted as wildcards. New `shared/search.ts` `escapeRegex` escapes the term in `searchUniversities`. New `university.validation.ts` `universitySearchQuerySchema` validates the query (`q`, `regionId` must be an ObjectId, `limit` a positive integer, default 20, still capped at 50 in the service); a malformed `regionId` is now a 400 instead of a P2023 500.
+- `mentor-student.controller.ts` (`GET /api/mentor/students/:id`): the id is validated with `objectIdSchema`, so a non-ObjectId such as `ex-st` is a 400 instead of a P2023 500 from `offer.findMany`.
+- Socket `mark_read`. A master admin can open any group without being a member, so `conversationMember.update` found no row and logged P2025. New `chat.service.ts` `markConversationRead` validates the conversation id (400), uses `updateMany`, does nothing for a non-member master admin (no read position to keep, no broadcast), and refuses other non-members (403). `chat.socket.ts` sends these back as the socket `error` event, as `send_message` does; other failures still log and now also send an `error` event.
+- Not yet fixed: the same unescaped `contains` is used with user-typed search text in about 27 other places (admin student and volunteer grids, announcements, chat, config, CSV query builder, offers, queries). They should use `escapeRegex` too.
+- No route, payload or success response changed, so the Postman collection is unchanged.
+- Tests: `tests/university-search.test.ts`, `tests/mentor-student-id.test.ts`, `tests/chat-mark-read.test.ts`.

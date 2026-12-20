@@ -1,5 +1,6 @@
 import { prisma } from "../../db/prisma";
 import { ApiError } from "../../shared/http";
+import { objectIdSchema } from "../../shared/validation";
 import { canDirectChat, canCreateGroup, canAddMemberToGroup } from "./chat.permissions";
 import { appEmitter, AppEvents } from "../../shared/events";
 
@@ -739,4 +740,22 @@ export async function getChatShortcuts(userId: string) {
   }
 
   return [];
+}
+
+// Socket `mark_read`: stamps the reader's read position. A master admin may open any group without
+// being a member (see getMessages), so there is no position to keep and nothing to do; anyone else
+// must be a member. Returns the new read time, or null when nothing was recorded.
+export async function markConversationRead(conversationId: unknown, reader: { id: string; roles: string[] }) {
+  const parsedId = objectIdSchema.safeParse(conversationId);
+  if (!parsedId.success) throw new ApiError(400, "Invalid conversation ID");
+
+  const lastReadAt = new Date();
+  const { count } = await prisma.conversationMember.updateMany({
+    where: { conversationId: parsedId.data, userId: reader.id },
+    data: { lastReadAt }
+  });
+  if (count > 0) return lastReadAt;
+
+  if (reader.roles.includes("master_admin")) return null;
+  throw new ApiError(403, "Not a member of this conversation");
 }
