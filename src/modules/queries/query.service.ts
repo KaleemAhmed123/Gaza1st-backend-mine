@@ -205,7 +205,7 @@ async function notifyAdmins(queryId: string) {
       subject: `New Gaza1st query: ${query.title}`,
       text: `${query.student.fullName} raised a query.\n\n${query.message}`,
       html: emailTemplates.notification(
-        "Admin",
+        null,
         "New Query Raised",
         `${query.student.fullName} raised a new query: <strong>${query.title}</strong><br/><br/>${query.message}`,
         `${env.FRONTEND_URL}/admin/queries?queryId=${query.id}`,
@@ -220,7 +220,7 @@ async function notifyAdmins(queryId: string) {
       subject: `New Gaza1st query: ${query.title}`,
       text: `${query.student.fullName} raised a query.\n\n${query.message}`,
       html: emailTemplates.notification(
-        "Regional Admin",
+        null,
         "New Query Raised",
         `${query.student.fullName} raised a new query: <strong>${query.title}</strong><br/><br/>${query.message}`,
         `${env.FRONTEND_URL}/regional-admin/queries?queryId=${query.id}`,
@@ -257,7 +257,7 @@ async function notifyRegionalAdmins(
     subject,
     text: body,
     html: emailTemplates.notification(
-      "Regional Admin",
+      null,
       subject,
       body,
       `${env.FRONTEND_URL}/regional-admin/queries?queryId=${queryId}`,
@@ -285,7 +285,7 @@ async function notifyMasterAdmins(subject: string, body: string, queryId: string
     subject,
     text: body,
     html: emailTemplates.notification(
-      "Admin",
+      null,
       subject,
       body,
       `${env.FRONTEND_URL}/admin/queries?queryId=${queryId}`,
@@ -294,13 +294,15 @@ async function notifyMasterAdmins(subject: string, body: string, queryId: string
   });
 }
 
-function notifyAssignee(email: string, title: string) {
+type EmailRecipient = { email: string; fullName: string };
+
+function notifyAssignee(assignee: EmailRecipient, title: string) {
   sendEmailBestEffort({
-    to: [email],
+    to: [assignee.email],
     subject: `Gaza1st query assigned: ${title}`,
     text: `A query has been assigned to you: ${title}`,
     html: emailTemplates.notification(
-      "Mentor",
+      assignee.fullName,
       "Query Assigned",
       `A new query has been assigned to you: <strong>${title}</strong>. Please log in to review and respond.`,
       `${env.FRONTEND_URL}/mentor/queries`,
@@ -309,13 +311,13 @@ function notifyAssignee(email: string, title: string) {
   });
 }
 
-function notifyStudent(email: string, title: string) {
+function notifyStudent(student: EmailRecipient, title: string) {
   sendEmailBestEffort({
-    to: [email],
+    to: [student.email],
     subject: `Gaza1st query updated: ${title}`,
     text: `Your query has been updated: ${title}`,
     html: emailTemplates.notification(
-      "Student",
+      student.fullName,
       "Query Updated",
       `Your query <strong>${title}</strong> has a new update. Please log in to view the latest messages or status.`,
       `${env.FRONTEND_URL}/student/queries`,
@@ -338,7 +340,7 @@ export async function createQuery(input: {
   let regionId = input.data.regionId;
   let offerId = input.data.offerId;
   let autoAssignUserId: string | null = null;
-  let autoAssignEmail: string | null = null;
+  let autoAssignee: EmailRecipient | null = null;
 
   const metadata = category.metadata as Record<string, any> | null;
   const assignTo = metadata?.assignTo;
@@ -366,6 +368,7 @@ export async function createQuery(input: {
           select: {
             id: true,
             email: true,
+            fullName: true,
             accountStatus: true,
             volunteerProfile: {
               select: { volunteerStatus: true, deletedAt: true }
@@ -391,7 +394,7 @@ export async function createQuery(input: {
       !offer.mentor.volunteerProfile.deletedAt
     ) {
       autoAssignUserId = offer.mentorId;
-      autoAssignEmail = offer.mentor.email;
+      autoAssignee = offer.mentor;
     }
   }
 
@@ -413,12 +416,12 @@ export async function createQuery(input: {
       },
       select: {
         mentorId: true,
-        mentor: { select: { email: true } }
+        mentor: { select: { email: true, fullName: true } }
       }
     });
     if (offerWithMentor && offerWithMentor.mentor) {
       autoAssignUserId = offerWithMentor.mentorId;
-      autoAssignEmail = offerWithMentor.mentor.email;
+      autoAssignee = offerWithMentor.mentor;
     }
   }
 
@@ -433,12 +436,12 @@ export async function createQuery(input: {
       },
       select: {
         userId: true,
-        user: { select: { email: true } }
+        user: { select: { email: true, fullName: true } }
       }
     });
     if (regionalAdmin) {
       autoAssignUserId = regionalAdmin.userId;
-      autoAssignEmail = regionalAdmin.user.email;
+      autoAssignee = regionalAdmin.user;
     }
   }
 
@@ -452,12 +455,13 @@ export async function createQuery(input: {
       },
       select: {
         id: true,
-        email: true
+        email: true,
+        fullName: true
       }
     });
     if (masterAdmin) {
       autoAssignUserId = masterAdmin.id;
-      autoAssignEmail = masterAdmin.email;
+      autoAssignee = masterAdmin;
     }
   }
 
@@ -471,12 +475,13 @@ export async function createQuery(input: {
       },
       select: {
         id: true,
-        email: true
+        email: true,
+        fullName: true
       }
     });
     if (matchingUser) {
       autoAssignUserId = matchingUser.id;
-      autoAssignEmail = matchingUser.email;
+      autoAssignee = matchingUser;
     }
   }
 
@@ -534,8 +539,8 @@ export async function createQuery(input: {
     userAgent: input.userAgent
   });
 
-  if (autoAssignUserId && autoAssignEmail) {
-    notifyAssignee(autoAssignEmail, input.data.title);
+  if (autoAssignUserId && autoAssignee) {
+    notifyAssignee(autoAssignee, input.data.title);
     appEmitter.emit(AppEvents.QUERY_ASSIGNED, {
       assigneeUserId: autoAssignUserId,
       queryId: query.id,
@@ -605,7 +610,7 @@ export async function addStudentMessage(input: {
   });
 
   if (query.assignedTo?.email) {
-    notifyAssignee(query.assignedTo.email, query.title);
+    notifyAssignee(query.assignedTo, query.title);
   }
 
   if (query.assignedToUserId) {
@@ -688,7 +693,7 @@ export async function assignQuery(input: {
         }
       }
     },
-    select: { id: true, email: true }
+    select: { id: true, email: true, fullName: true }
   });
 
   if (!assignee) {
@@ -716,7 +721,7 @@ export async function assignQuery(input: {
     userAgent: input.userAgent
   });
 
-  notifyAssignee(assignee.email, query.title);
+  notifyAssignee(assignee, query.title);
   appEmitter.emit(AppEvents.QUERY_ASSIGNED, {
     assigneeUserId: assignee.id,
     queryId: query.id,
@@ -747,7 +752,7 @@ export async function addAdminMessage(input: {
   });
 
   await prisma.query.update({ where: { id: query.id }, data: { updatedAt: new Date() } });
-  notifyStudent(query.student.email, query.title);
+  notifyStudent(query.student, query.title);
 
   await recordAuditLog({
     actorUserId: input.userId,
@@ -794,7 +799,7 @@ export async function resolveAdminQuery(input: {
     userAgent: input.userAgent
   });
 
-  notifyStudent(query.student.email, query.title);
+  notifyStudent(query.student, query.title);
 
   return updatedQuery;
 }
@@ -960,7 +965,7 @@ export async function acceptMentorQuery(input: {
     userAgent: input.userAgent
   });
 
-  notifyStudent(query.student.email, query.title);
+  notifyStudent(query.student, query.title);
 
   return updatedQuery;
 }
@@ -986,7 +991,7 @@ export async function addMentorMessage(input: {
   });
 
   await prisma.query.update({ where: { id: query.id }, data: { updatedAt: new Date() } });
-  notifyStudent(query.student.email, query.title);
+  notifyStudent(query.student, query.title);
 
   await recordAuditLog({
     actorUserId: input.userId,
@@ -1027,7 +1032,7 @@ export async function resolveMentorQuery(input: {
     userAgent: input.userAgent
   });
 
-  notifyStudent(query.student.email, query.title);
+  notifyStudent(query.student, query.title);
 
   return updatedQuery;
 }

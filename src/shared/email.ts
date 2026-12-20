@@ -46,6 +46,8 @@ export async function sendEmailBestEffort(input: EmailInput) {
       return;
     }
 
+    // Light logo for the dark email header. It is a copy of the frontend's public/LOGO.png:
+    // when the brand logo changes there, replace this file too.
     const logoPath = path.join(process.cwd(), "LOGO.png");
     const attachments = [];
     if (fs.existsSync(logoPath)) {
