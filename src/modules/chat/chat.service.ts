@@ -3,6 +3,8 @@ import { ApiError } from "../../shared/http";
 import { objectIdSchema } from "../../shared/validation";
 import { canDirectChat, canCreateGroup, canAddMemberToGroup } from "./chat.permissions";
 import { appEmitter, AppEvents } from "../../shared/events";
+import { getAppConfig } from "../config/app-config.service";
+import { escapeRegex } from "../../shared/search";
 
 async function enrichConversationMembers(conversations: any[]) {
   // Batch fetch regions for volunteer profile preferredRegionIds to avoid N+1 queries
@@ -253,7 +255,6 @@ export async function createGroupChat(creatorId: string, name: string, initialMe
   const uniqueMemberIds = Array.from(new Set(initialMemberIds.filter(id => id !== creatorId)));
 
   // Validate student additions in creation flow
-  const { getAppConfig } = require("../config/app-config.service");
   const enableStudentChat = await getAppConfig("enable_student_chat");
 
   const members = await prisma.user.findMany({
@@ -460,8 +461,8 @@ export const searchChatUsers = async (query: string, role?: string, regionId?: s
   
   if (query) {
     where.OR = [
-      { fullName: { startsWith: query, mode: "insensitive" } },
-      { email: { startsWith: query, mode: "insensitive" } }
+      { fullName: { startsWith: escapeRegex(query), mode: "insensitive" } },
+      { email: { startsWith: escapeRegex(query), mode: "insensitive" } }
     ];
   }
   
@@ -470,7 +471,6 @@ export const searchChatUsers = async (query: string, role?: string, regionId?: s
   }
 
   // Filter out students if student chat is disabled
-  const { getAppConfig } = require("../config/app-config.service");
   const enableStudentChat = await getAppConfig("enable_student_chat");
   if (!enableStudentChat) {
     if (role === "student") {
@@ -508,8 +508,8 @@ export const searchChatUsers = async (query: string, role?: string, regionId?: s
   if (university) {
     const uniFilter = {
       OR: [
-        { volunteerProfile: { is: { universityAffiliation: { contains: university, mode: "insensitive" } } } },
-        { studentProfile: { is: { moiInstitutionName: { contains: university, mode: "insensitive" } } } }
+        { volunteerProfile: { is: { universityAffiliation: { contains: escapeRegex(university), mode: "insensitive" } } } },
+        { studentProfile: { is: { moiInstitutionName: { contains: escapeRegex(university), mode: "insensitive" } } } }
       ]
     };
     if (where.AND) {

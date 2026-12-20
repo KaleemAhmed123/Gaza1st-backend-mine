@@ -10,6 +10,7 @@ import type {
   ListPublicAnnouncementsQuery,
   UpdateAnnouncementInput
 } from "./announcement.validation";
+import { escapeRegex } from "../../shared/search";
 
 type AnnouncementActor = { id: string; roles: string[] };
 
@@ -308,10 +309,10 @@ export async function listPublicAnnouncements(query: ListPublicAnnouncementsQuer
       ...(query.search
         ? {
             OR: [
-              { title: { contains: query.search, mode: "insensitive" } },
-              { body: { contains: query.search, mode: "insensitive" } },
-              { provider: { contains: query.search, mode: "insensitive" } },
-              { university: { name: { contains: query.search, mode: "insensitive" } } }
+              { title: { contains: escapeRegex(query.search), mode: "insensitive" } },
+              { body: { contains: escapeRegex(query.search), mode: "insensitive" } },
+              { provider: { contains: escapeRegex(query.search), mode: "insensitive" } },
+              { university: { name: { contains: escapeRegex(query.search), mode: "insensitive" } } }
             ]
           }
         : {})

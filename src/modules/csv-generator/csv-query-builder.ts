@@ -1,6 +1,7 @@
 import { RoleCode } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
 import type { StudentCsvBody, MentorCsvBody, RegionalAdminCsvBody } from "./csv-generator.validation";
+import { escapeRegex } from "../../shared/search";
 
 export type CsvScope =
   | { role: "master_admin"; regionId?: never }
@@ -41,7 +42,7 @@ export function buildStudentWhere(
           deletedAt: null,
           ...(regionId ? { regionId } : {}),
           ...(filters.universityId ? { universityId: filters.universityId } : {}),
-          ...(filters.scholarshipName ? { scholarshipName: { contains: filters.scholarshipName, mode: "insensitive" } } : {}),
+          ...(filters.scholarshipName ? { scholarshipName: { contains: escapeRegex(filters.scholarshipName), mode: "insensitive" } } : {}),
           ...(filters.approvedOffer !== undefined ? { reviewStatus: filters.approvedOffer ? "approved" : { not: "approved" as const } } : {}),
           ...offerDateFilter,
         },

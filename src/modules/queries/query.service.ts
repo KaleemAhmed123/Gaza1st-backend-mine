@@ -14,6 +14,7 @@ import type {
   EscalateQueryInput,
   ListQueriesQuery
 } from "./query.validation";
+import { escapeRegex } from "../../shared/search";
 
 const queryInclude = {
   student: {
@@ -639,11 +640,11 @@ export async function listAdminQueries(userId: string, query: ListQueriesQuery) 
     ...(query.assignedToName
       ? {
           assignedTo: {
-            fullName: { contains: query.assignedToName, mode: "insensitive" }
+            fullName: { contains: escapeRegex(query.assignedToName), mode: "insensitive" }
           }
         }
       : {}),
-    ...(query.title ? { title: { contains: query.title, mode: "insensitive" } } : {}),
+    ...(query.title ? { title: { contains: escapeRegex(query.title), mode: "insensitive" } } : {}),
     isEscalated: scope.isMasterAdmin
       ? (query.isEscalated !== undefined ? query.isEscalated : undefined)
       : false,
@@ -917,7 +918,7 @@ export async function listMentorQueries(userId: string, query?: ListQueriesQuery
       assignedToUserId: userId,
       deletedAt: null,
       ...(query?.universityId ? { offer: { universityId: query.universityId } } : {}),
-      ...(query?.title ? { title: { contains: query.title, mode: "insensitive" } } : {})
+      ...(query?.title ? { title: { contains: escapeRegex(query.title), mode: "insensitive" } } : {})
     },
     include: queryListInclude,
     orderBy: { updatedAt: "desc" }
