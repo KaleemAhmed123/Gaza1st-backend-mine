@@ -1109,3 +1109,11 @@ Plan: `plans/2026-11-29-blogger-access-and-scholarship-multiselect.md`.
 - `chat.service.ts` imports `getAppConfig` statically instead of with an inline `require` (there is no import cycle), so the chat search can be tested.
 - No route, payload or success response changed, so the Postman collection is unchanged.
 - Tests: `tests/university-search.test.ts`, `tests/mentor-student-id.test.ts`, `tests/chat-mark-read.test.ts`, `tests/search-term-escaping.test.ts`.
+
+## 2026-12-31 - Partners Section On The Home Page
+
+### Backend
+- New `GET /api/public/partners` and `GET`/`PUT /api/admin/site/partners` (master_admin). The section (heading, subheading, ordered partners) is one `AppConfig` value, `homepage_partners`, so there is no schema change. Each partner has a logo (`mediaId`, uploaded through `/api/admin/site/media`) and an optional name and http(s) link. Tests: `tests/partners.test.ts`.
+
+### Frontend
+- Settings > Public Website > Partners edits the whole section. The home page shows it below the impact numbers, and hides it while there are no partners. A name appears below a logo only when one is set.

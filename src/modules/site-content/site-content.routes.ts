@@ -26,6 +26,7 @@ import {
   uploadMediaHandler
 } from "./media.controller";
 import { MAX_IMAGE_BYTES } from "./media.service";
+import { getAdminPartnersHandler, getPublicPartnersHandler, savePartnersHandler } from "./partners.controller";
 import {
   createStoryHandler,
   deleteStoryHandler,
@@ -49,6 +50,7 @@ const uploadImage = multer({
 export const publicSiteRouter = Router();
 publicSiteRouter.get("/about", getPublicAboutHandler);
 publicSiteRouter.get("/impact", listPublicImpactHandler);
+publicSiteRouter.get("/partners", getPublicPartnersHandler);
 publicSiteRouter.get("/stories", listPublicStoriesHandler);
 publicSiteRouter.get("/stories/:id", getPublicStoryHandler);
 publicSiteRouter.get("/media/:id", getPublicMediaHandler);
@@ -67,6 +69,9 @@ adminSiteRouter.post("/impact", createImpactHandler);
 adminSiteRouter.put("/impact/order", reorderImpactHandler);
 adminSiteRouter.patch("/impact/:id", updateImpactHandler);
 adminSiteRouter.delete("/impact/:id", deleteImpactHandler);
+
+adminSiteRouter.get("/partners", getAdminPartnersHandler);
+adminSiteRouter.put("/partners", savePartnersHandler);
 
 adminSiteRouter.get("/about", getAdminAboutHandler);
 adminSiteRouter.put("/about/draft", saveAboutDraftHandler);
