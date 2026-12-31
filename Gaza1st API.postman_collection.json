@@ -4731,6 +4731,26 @@
                                                    ]
                                   },
                                   {
+                                      "name": "Public Partners Section",
+                                      "request": {
+                                          "method": "GET",
+                                          "header": [],
+                                          "url": {
+                                              "raw": "{{baseUrl}}/api/public/partners",
+                                              "host": [
+                                                  "{{baseUrl}}"
+                                              ],
+                                              "path": [
+                                                  "api",
+                                                  "public",
+                                                  "partners"
+                                              ]
+                                          },
+                                          "description": "Public: home page partners section (heading, subheading, partners with logo, optional name and url)."
+                                      },
+                                      "response": []
+                                  },
+                                  {
                                       "name":  "Public Stories",
                                       "request":  {
                                                       "method":  "GET",
@@ -4989,6 +5009,61 @@
                                       "response":  [
 
                                                    ]
+                                  },
+                                  {
+                                      "name": "Admin Get Partners Section",
+                                      "request": {
+                                          "method": "GET",
+                                          "header": [],
+                                          "url": {
+                                              "raw": "{{baseUrl}}/api/admin/site/partners",
+                                              "host": [
+                                                  "{{baseUrl}}"
+                                              ],
+                                              "path": [
+                                                  "api",
+                                                  "admin",
+                                                  "site",
+                                                  "partners"
+                                              ]
+                                          },
+                                          "description": "Master Admin: the partners section."
+                                      },
+                                      "response": []
+                                  },
+                                  {
+                                      "name": "Admin Save Partners Section",
+                                      "request": {
+                                          "method": "PUT",
+                                          "header": [
+                                              {
+                                                  "key": "x-requested-with",
+                                                  "value": "XMLHttpRequest"
+                                              },
+                                              {
+                                                  "key": "Content-Type",
+                                                  "value": "application/json"
+                                              }
+                                          ],
+                                          "body": {
+                                              "mode": "raw",
+                                              "raw": "{\n  \"heading\": \"Our partners\",\n  \"subheading\": \"\",\n  \"partners\": [\n    {\n      \"mediaId\": \"<mediaId>\",\n      \"name\": null,\n      \"url\": null\n    }\n  ]\n}"
+                                          },
+                                          "url": {
+                                              "raw": "{{baseUrl}}/api/admin/site/partners",
+                                              "host": [
+                                                  "{{baseUrl}}"
+                                              ],
+                                              "path": [
+                                                  "api",
+                                                  "admin",
+                                                  "site",
+                                                  "partners"
+                                              ]
+                                          },
+                                          "description": "Master Admin: replace the whole section. Partners show in array order; name and url are optional. Upload logos with POST /api/admin/site/media first."
+                                      },
+                                      "response": []
                                   },
                                   {
                                       "name":  "Admin Get About (draft)",
